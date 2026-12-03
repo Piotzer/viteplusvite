@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vite plus vite · Piotr Korostelev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE site d'un conseil indépendant, direct et chaleureux, tourné vers le client
+   IDEA la vitesse : des bulles de situations, un bouton « Vite plus vite » qui mène droit à l'offre
+   COLOUR blanc, encre ardoise, rouge vif en accent (repris de la V2)
+   TYPE Montserrat 800/900 pour les titres (latin et cyrillique), Source Sans 3 pour le texte
+   LAYOUT pages séparées par routage, une colonne sous 640 px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1620);--ink:light-dark(#17212c,#e9eef3);--mute:light-dark(#4b5a68,#a9b6c3);
+--panel:light-dark(#f4f6f8,#17212c);--line:light-dark(#dde3e9,#2b3744);
+--red:light-dark(#d23a22,#ff6b52);--redsoft:light-dark(#fdece8,#3a1f1b);--slate:light-dark(#2c4560,#9fb7cf);
+--b1:light-dark(#fff1ea,#2a1c19);--b2:light-dark(#eef3f9,#18232f);--b3:light-dark(#f2f6ef,#1a241c);--b4:light-dark(#f6f0fb,#221b2b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:var(--tf),system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5.6vw,64px);font-weight:var(--tw)}
+h2{font-size:clamp(28px,3.6vw,42px);font-weight:800}
+h3{font-size:21px;font-weight:700}
+p{margin:.6em 0}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(5vw,18px,env(safe-area-inset-left,0px));padding-right:max(5vw,18px,env(safe-area-inset-right,0px))}
+section{padding-block:clamp(40px,6vw,88px)}
+.tint{background:var(--panel)}
+.lead{font-size:clamp(19px,1.8vw,22px);color:var(--mute);max-width:60ch}
+.kicker{font:800 14px var(--tf),sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin:0 0 14px}
+.small{font-size:15px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;border:2px solid var(--red);background:var(--red);color:#fff;font:800 16px var(--tf),sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn .arr{transition:transform .2s}
+.btn:hover .arr{transform:translateX(4px)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--slate);outline-offset:3px}
+/* header */
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:16px;min-height:64px}
+.logo{display:flex;flex-direction:column;text-decoration:none;line-height:1}
+.logo b{font:var(--tw) 21px var(--tf),sans-serif;letter-spacing:-.03em;white-space:nowrap}
+.logo b i{font-style:normal;color:var(--red)}
+.logo span{font-size:13px;color:var(--mute);margin-top:3px}
+.menu{display:flex;gap:18px;margin-left:auto}
+.menu a{text-decoration:none;color:var(--mute);font-weight:600;font-size:16px;padding:8px 0}
+.menu a[aria-current=page]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--red)}
+.langs{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden;flex:none}
+.langs button{border:0;background:transparent;color:var(--ink);font:800 14px var(--tf),sans-serif;padding:8px 12px;min-height:40px;cursor:pointer}
+.langs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bar .btn{min-height:42px;padding:0 16px;font-size:15px}
+.burger{display:none;margin-left:auto;border:0;background:transparent;color:var(--ink);font:800 15px var(--tf),sans-serif;min-height:44px;padding:0 6px;cursor:pointer}
+@media(max-width:980px){.bar .btn{display:none}}
+@media(max-width:420px){.logo b{font-size:18px}.langs button{padding:8px 9px}}
+@media(max-width:1060px){.menu{gap:12px}.menu a{font-size:15px}}
+@media(max-width:900px){.burger{display:block}.menu{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:0;background:var(--bg);border-bottom:1px solid var(--line);padding:6px max(5vw,18px) 14px}.menu.open{display:flex}.menu a{padding:12px 0;font-size:18px}.langs{margin-left:0}}
+/* hero + bubbles */
+.hero{background:radial-gradient(1200px 500px at 85% -10%,var(--redsoft),transparent 60%)}
+.hero h1 em{font-style:normal;color:var(--red)}
+.speed{display:block;width:min(340px,70%);height:14px;margin:18px 0 6px}
+.bubbles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,40px);margin-top:clamp(28px,4vw,48px);max-width:980px}
+.bubble{aspect-ratio:1/1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12% 13%;text-decoration:none;color:var(--ink);border:2px solid var(--line);transition:transform .25s,border-color .25s,box-shadow .25s;container-type:inline-size}
+.bubble:nth-child(1){background:var(--b1)}.bubble:nth-child(2){background:var(--b2)}.bubble:nth-child(3){background:var(--b3)}.bubble:nth-child(4){background:var(--b4)}
+.bubble:hover{transform:translateY(-4px);border-color:var(--red);box-shadow:0 14px 30px -18px color-mix(in srgb,var(--red) 60%,transparent)}
+.bubble .big{font-weight:var(--tw);font-size:clamp(22px,8cqi,40px)}
+.bubble .sm{font-size:clamp(14px,4.3cqi,19px);line-height:1.45;color:var(--mute);margin:.7em 0 1.1em}
+.bubble .btn{min-height:44px;padding:0 20px;font-size:clamp(14px,4cqi,17px)}
+@media(max-width:640px){.bubbles{grid-template-columns:minmax(0,1fr);justify-items:center}.bubble{width:min(100%,380px);padding:11%}}
+/* generic blocks */
+.grid{display:grid;gap:18px;margin-top:26px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:24px}
+.tint .card{background:var(--bg)}
+.num{font:var(--tw) clamp(24px,2.6vw,32px)/1.15 var(--tf),sans-serif;color:var(--red);display:block;margin-bottom:6px}
+@media(max-width:820px){.g3,.g2{grid-template-columns:minmax(0,1fr)}}
+/* offer page */
+.recog{border-left:6px solid var(--red);padding:6px 0 6px 20px;margin:0 0 26px}
+.recog .big{font-weight:var(--tw);font-size:clamp(26px,3vw,36px)}
+.recog p{color:var(--mute);font-size:19px;max-width:58ch}
+.ticks{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:14px}
+.ticks li{position:relative;padding-left:34px;font-size:19px}
+.ticks li::before{content:"";position:absolute;left:0;top:.2em;width:22px;height:22px;border-radius:50%;background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.price{font:var(--tw) clamp(26px,2.6vw,32px) var(--tf),sans-serif;margin:8px 0 4px}
+.pcard{display:flex;flex-direction:column;border-top:6px solid var(--slate)}
+.pcard:last-child{border-top-color:var(--red)}
+.pgrid{grid-template-columns:repeat(auto-fit,minmax(15em,1fr))}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.solo{max-width:880px}
+/* quotes */
+.qcat{margin-top:clamp(40px,6vw,80px)}
+.qcat:first-of-type{margin-top:20px}
+.qcat h2{display:flex;align-items:center;gap:14px}
+.qcat h2::before{content:"";width:34px;height:6px;border-radius:3px;background:var(--red);flex:none}
+.qlist{display:grid;gap:clamp(36px,5vw,64px);margin-top:clamp(26px,4vw,44px)}
+figure.q{margin:0;display:grid;grid-template-columns:72px minmax(0,1fr);gap:22px;align-items:start;max-width:920px}
+figure.q:nth-child(even){margin-left:auto}
+.avatar{width:72px;height:72px;border-radius:50%;background:var(--panel);border:2px solid var(--line);display:grid;place-items:center}
+.tint .avatar{background:var(--bg)}
+figure.q blockquote{margin:0;font:600 clamp(20px,2.2vw,27px)/1.45 "Source Sans 3",sans-serif;letter-spacing:-.005em}
+figure.q blockquote::before{content:"“";display:block;font:var(--tw) 64px/0.6 var(--tf),sans-serif;color:var(--red);margin-bottom:10px}
+figure.q figcaption{margin-top:12px;color:var(--mute);font-size:16px}
+@media(max-width:560px){figure.q{grid-template-columns:minmax(0,1fr)}.avatar{width:56px;height:56px}}
+.teaser figure.q{max-width:none}
+/* offers page */
+.og{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:18px;margin-top:26px}
+.og h3{margin-bottom:8px}
+.og ul{list-style:none;margin:0;padding:0}
+.og li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.og li{flex-wrap:wrap}.og li b{text-align:right;margin-left:auto}
+/* cv */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:14px;margin-top:22px}
+.fact{border-left:5px solid var(--red);padding:4px 0 4px 14px}
+.fact b{display:block;font:var(--tw) 26px var(--tf),sans-serif;white-space:nowrap}
+.tl{border-left:3px solid var(--line);padding-left:20px;margin-top:26px;display:grid;gap:16px}
+.tl .yr{font:800 15px var(--tf),sans-serif;color:var(--red)}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,60px);align-items:start}
+@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
+.contactline{font-size:20px;margin-top:18px}
+.posts{display:grid;grid-template-columns:repeat(auto-fit,minmax(20em,1fr));gap:20px;margin-top:30px}
+.post{text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:6px;border-top:6px solid var(--red);transition:transform .2s}
+.post:hover{transform:translateY(-3px)}
+.post h2{font-size:clamp(22px,2.4vw,28px)}
+.post p{color:var(--mute)}
+.post .go{margin-top:auto;font:800 16px var(--tf),sans-serif;color:var(--red)}
+.prose{max-width:720px}
+.prose p{font-size:20px;line-height:1.7;margin:0 0 1.1em}
+.prose h2{font-size:clamp(24px,2.6vw,30px);margin:1.6em 0 .6em}
+.endnote{margin-top:48px;border-top:3px solid var(--red);padding-top:24px}
+.endnote p{font-weight:600}
+.kicker a{text-decoration:none}
+article section+section{padding-top:8px}
+/* V5 annotations */
+mark.ann{color:inherit;border-radius:4px;padding:0 .2em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+mark.ann.y{background:#fff200;color:#17212c}
+mark.ann.b{background:#cfe8ff;color:#17212c}
+.anote{display:inline-block;font:italic 600 12px/1.3 "Source Sans 3",sans-serif;color:#5a4a00;background:#fffbb0;border:1px dashed #b8a400;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle;white-space:normal;letter-spacing:0;text-transform:none}
+mark.ann.b .anote{color:#123a63;background:#e8f3ff;border-color:#5b8fc7}
+.propsec{background:#e3f1ff!important;color:#17212c;position:relative;outline:3px dashed #5b8fc7;outline-offset:-10px}
+.propsec .card{background:#fff;color:#17212c}.propsec .lead,.propsec .small{color:#3b4b5a}
+.ptag{display:inline-block;font:800 12px var(--tf),sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#5b8fc7;color:#fff;border-radius:999px;padding:4px 10px;margin-bottom:12px}
+.ptag.y{background:#fff200;color:#17212c}
+body.noann mark.ann{background:none;padding:0}body.noann .anote,body.noann .ptag,body.noann .legend .txt{display:none}
+body.noann .propsec{background:var(--panel)!important;color:var(--ink);outline:none}body.noann .propsec .card{background:var(--bg);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;background:#17212c;color:#fff;padding:8px 14px;font-size:14px;text-align:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 3px}
+.legend button{border:0;border-radius:999px;background:#fff;color:#17212c;font:800 13px var(--tf),sans-serif;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.me{display:flex;align-items:center;gap:16px;margin-top:22px}
+.me img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--red)}
+.me b{display:block;font:800 18px var(--tf),sans-serif}.me span{color:var(--mute);font-size:16px}
+.portrait{width:min(260px,70%);aspect-ratio:1;border-radius:50%;object-fit:cover;border:4px solid var(--red);display:block;margin-bottom:24px}
+.delay{display:inline-block;margin-top:14px;font:800 15px var(--tf),sans-serif}
+.case{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.case h3{color:var(--red);margin-bottom:6px}
+@media(max-width:820px){.case{grid-template-columns:minmax(0,1fr)}}
+.dd ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px}
+.dd li{padding-left:28px;position:relative}.dd .do li::before{content:"✓";position:absolute;left:0;color:#1d7a3a;font-weight:var(--tw)}.dd .dont li::before{content:"✕";position:absolute;left:0;color:var(--red);font-weight:var(--tw)}
+details.faq{border-top:1px solid #b9cde2;padding:14px 0}details.faq summary{font:800 19px var(--tf),sans-serif;cursor:pointer}
+.cvdl{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:20px}
+.cvdl a.l{font-weight:700}
+.legal dl{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:10px 24px;margin-top:24px}.legal dt{font-weight:700}
+@media(max-width:640px){.legal dl{grid-template-columns:minmax(0,1fr)}.legal dd{margin:0 0 10px}}
+.bubble:nth-child(5){background:var(--b1)}
+@media(min-width:901px){.bubbles{grid-template-columns:repeat(6,minmax(0,1fr));max-width:1150px}.bubble{grid-column:span 2}.bubble:nth-child(4){grid-column:2/span 2}}
+@media(min-width:641px) and (max-width:900px){.bubbles{grid-template-columns:repeat(4,minmax(0,1fr))}.bubble{grid-column:span 2}.bubble:nth-child(5){grid-column:2/span 2}}
+footer a{color:inherit}
+.btn.two{flex-direction:column;gap:0;height:auto;padding:8px 22px;line-height:1.2;white-space:normal;text-align:center}
+.btn.two b{font:800 clamp(14px,4.2cqi,18px) var(--tf),sans-serif}.btn.two small{font:600 12px "Source Sans 3",sans-serif;opacity:.85;letter-spacing:.02em}
+.btn.two small,.kicker,.hand{font-family:var(--hf),cursive}.btn.two small{font-size:15px;font-weight:700;letter-spacing:0}
+.kicker{font-size:17px;letter-spacing:.02em;text-transform:none;font-weight:700}
+.bio2{margin:2px 0 0;font-size:14px;color:var(--mute);display:grid;gap:3px;max-width:52em}.bio2 b{font-family:var(--hf),cursive;color:var(--ink2);font-weight:700;font-size:16px;margin-right:6px}
+.gains{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:16px;margin-top:24px}
+.gain .ico{width:40px;height:40px;fill:none;stroke:var(--red);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:8px}
+.why{text-align:center}.why .wrap{display:flex;flex-direction:column;align-items:center}
+.why p.w1{font:var(--tw) clamp(24px,3.4vw,40px)/1.15 var(--tf),sans-serif;margin:0}.why p.w2{font:700 clamp(26px,3.4vw,40px)/1.2 var(--hf),cursive;color:var(--ink2);margin:6px 0 18px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.chips a{border:2px solid var(--red);color:var(--red);border-radius:999px;padding:8px 16px;text-decoration:none;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+.chips a:hover{background:var(--red);color:#fff}
+.fq{font:700 20px/1.3 var(--hf),cursive;color:var(--ink2);margin:0 0 8px}.fq em{font-style:normal;color:var(--red)}
+.boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:22px;margin-top:28px}
+.board{border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
+.board.cur{outline:3px solid var(--red);outline-offset:2px}
+.board .no{font:var(--tw) 15px var(--tf),sans-serif;color:var(--red)}
+.board h3{font-family:var(--tf),sans-serif;font-weight:var(--tw);font-size:24px}
+.board .mini{display:flex;gap:14px;align-items:center}
+.board .bub{width:150px;flex:none;aspect-ratio:1;border-radius:50%;background:var(--b1);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;container-type:inline-size}
+.board .bub .big{font-size:15px;font-family:var(--tf),sans-serif;font-weight:var(--tw)}.board .bub p{font-size:11px;line-height:1.3;color:var(--mute);margin:4px 0 6px}
+.board .bub .btn{min-height:30px;padding:3px 10px;font-size:11px}.board .bub .btn small{font-size:11px}
+.board .sw{display:flex;gap:6px}.board .sw i{width:26px;height:26px;border-radius:50%;border:1px solid var(--line)}
+.board .hd{font:700 22px var(--hf),cursive;color:var(--ink2)}
+.bio{list-style:none;padding:0;margin:4px 0 6px;display:flex;flex-wrap:wrap;gap:2px 0;font-size:14px;color:var(--mute);max-width:46em}
+.bio li:not(:last-child)::after{content:"·";margin:0 7px}
+.me{align-items:flex-start}.me img{flex:none}
+.me .ptag{font:800 12px var(--tf),sans-serif;color:#fff;margin:4px 0 0}
+.tq{text-align:center}.tq .wrap{display:flex;flex-direction:column;align-items:center}
+.tq1{font:var(--tw) clamp(28px,4.4vw,52px)/1.12 var(--tf),sans-serif;letter-spacing:-.02em;margin:6px 0}.tq1 em{font-style:normal;color:var(--red)}
+footer{border-top:1px solid var(--line);padding-block:24px;font-size:15px;color:var(--mute)}
+main:focus{outline:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="logo" href="#/fr/" id="logo"><b>Vite <i>plus</i> vite</b><span>Piotr Korostelev</span></a>
+  <button class="burger" id="burger" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav class="menu" id="menu" aria-label="Navigation"></nav>
+  <div class="langs" role="group" aria-label="Langue / Language / Язык" id="langs"></div>
+  <a class="btn" id="hbook" href="#/fr/contact"></a>
+</div></header>
+<div class="legend" id="legend"></div>
+<main id="main" tabindex="-1"></main>
+<footer><div class="wrap" id="foot"></div></footer>
+<script>
+const BOOKING_URL = "";            // lien de la page de réservation Google Agenda, à coller ici
+const EMAIL = "piotr.korostelev@gmail.com"; // passer à piotr@viteplusvite.fr une fois la boîte créée chez OVH
+const PHONE = "06 67 82 67 04";
+
+const T = {
+fr: {
+  lang: "Français", short: "FR", htmlTitle: "Vite plus vite · Piotr Korostelev",
+  nav: { home: "Accueil", offers: "Toutes les offres", proof: "Témoignages", cv: "Parcours", contact: "Contact" },
+  book: "Réserver un appel", quick: "Vite plus vite", back: "Retour à l'accueil",
+  hero: { kicker: "Vite plus vite", h1: "Vous avancez. Je vous aide à avancer plus vite.", lead: "Choisissez la situation qui vous ressemble. Un clic, et vous voyez ce que je vous propose." },
+  steps: { h: "Comment ça se passe", items: [
+    ["30 minutes", "Un premier appel, offert. Vous me dites où vous en êtes, je vous dis si je peux vous aider."],
+    ["Quelques heures", "Une ou deux séances de travail. Je prépare avant, vous décidez pendant."],
+    ["Un résultat chiffré", "Une synthèse, des décisions et des outils que vous gardez, IA comprise."] ] },
+  creds: { h: "Qui vous accompagne", items: [
+    ["4 ans", "au comité exécutif du groupe SAMSE, 7 000 salariés"],
+    ["10 ans", "de croissance chez Ascendeo, de 10 à 75 M€ de chiffre d'affaires, dont deux ans en Chine"],
+    ["5 langues", "français, russe, anglais, chinois, italien"] ] },
+  teaser: { h: "Ils ont grandi avec moi", more: "Lire les témoignages" },
+  get: "Ce que vous obtenez", how: "Comment ça se passe", prices: "Les formules", recog: "Vous vous reconnaissez ?",
+  others: "Voir toutes les offres", ht: "Prix hors taxes.",
+  scen: {
+    seul: { big: "Je pilote seul.", small: "J'ai une entreprise et je me sens seul pour la piloter. J'aimerais être soutenu, sans y passer trop de temps ni d'argent, et sans risquer ma réputation.",
+      title: "Un soutien discret, sans y laisser votre temps ni votre budget.",
+      lead: "Vous gardez la main. J'interviens court, en toute confidentialité, et je vous laisse des outils que vous utilisez seul.",
+      gets: ["Un interlocuteur qui a siégé au comité exécutif d'un groupe de 7 000 personnes", "Des décisions préparées et chiffrées en quelques heures, pas en quelques mois", "La confidentialité : rien ne sort de nos échanges, et vos données restent chez vous"],
+      prices: [["Appel de 30 minutes", "Offert", "Votre situation, et si je peux vous aider."], ["Éclairage express", "500 €", "Deux séances de 2 à 3 heures et une synthèse chiffrée de vos options."], ["Bras droit à temps partagé", "Sur devis", "Un jour par semaine pour préparer vos décisions et faire avancer les dossiers."]],
+      quote: 14 },
+    aligner: { big: "Mes forces tardent à s'aligner.", small: "J'ai des points forts incroyables dans ma boîte, mais les choses mettent du temps à s'aligner. Mes équipes ne s'approprient pas ma vision. J'ai besoin que ça marche vite.",
+      title: "Vos équipes avancent dans le même sens. Vite.",
+      lead: "Je pars de ce qui marche déjà chez vous. Je fais parler ceux qui font l'entreprise, je mesure les écarts, et nous décidons ensemble des trois actions qui alignent tout le monde.",
+      gets: ["La carte de vos points forts et des frictions entre les équipes", "Trois décisions prioritaires, chiffrées", "Des ateliers où vos équipes construisent le plan, et le font leur"],
+      prices: [["Premier diagnostic des points forts", "500 €", "Un entretien de 2 à 3 heures et une première action à mener."], ["Diagnostic complet", "1 500 €", "Entretiens avec vos équipes, lecture de vos chiffres, trois décisions chiffrées."], ["Plan d'action et outils IA", "3 000 €", "Le plan pas à pas, et des outils IA qui vous accompagnent toute la première année."], ["Atelier ou stage de 3 jours", "Sur devis", "World Café, Speedboat, codéveloppement : votre équipe construit, je facilite."]],
+      quote: 3 },
+    emploi: { big: "Je cherche un job.", small: "J'ai besoin de comprendre mes forces, de trouver des missions et un salaire qui me correspondent, et d'avoir un CV, des offres et des lettres. Vite. Plus vite.",
+      title: "Des candidatures qui visent juste, dès cette semaine.",
+      lead: "On part de vos forces, on cible les postes qui vous ressemblent, et vous repartez avec des candidatures prêtes à envoyer.",
+      gets: ["Vos forces formulées dans les mots des recruteurs", "Un CV et une lettre refaits pour le poste que vous visez", "Dix candidatures adaptées, prêtes à envoyer"],
+      prices: [["CV et 10 candidatures ciblées", "50 €", "Une heure ensemble, en visio ou à Grenoble."], ["Votre IA de candidature", "150 €", "Réglée sur votre parcours, elle prépare CV et lettre pour chaque offre que vous trouvez."], ["Bilan de vos points forts", "Sur devis", "Pour savoir ce que vous faites mieux que les autres, et où le vendre."]],
+      quote: 1 },
+    fonce: { big: "Je fonce.", small: "Je suis sûr de moi, je décide et j'avance. J'aimerais quelqu'un qui me challenge, à condition qu'il soit vif, qu'il comprenne mes idées et qu'il ne me fasse pas perdre mon temps.",
+      title: "Un contradicteur qui va aussi vite que vous.",
+      lead: "Vos équipes hésitent à vous contredire, et l'IA a tendance à vous donner raison. Je pose les questions qui gênent, chiffres à l'appui, sans vous ralentir.",
+      gets: ["Des échanges courts et préparés : je lis avant, vous décidez pendant", "Les angles morts de vos projets, avant qu'ils ne coûtent", "Le regard d'un ancien membre de comité exécutif, habitué aux décisions rapides"],
+      prices: [["Appel de 30 minutes", "Offert", "Testez la méthode sur un sujet réel."], ["Session de 2 à 3 heures", "Sur devis", "Un projet, une décision, passés au crible."], ["Bras droit à temps partagé", "Sur devis", "Un jour par semaine, pour ne jamais décider seul."]],
+      quote: 8 } },
+  offersPage: { h: "Toutes les offres", lead: "Les mêmes principes partout : partir de vos forces, aller vite, chiffrer, et vous laisser des outils.", groups: [
+    ["Dirigeants", [["Éclairage express", "500 €"], ["Parcours points forts", "500 € · 1 500 € · 3 000 €"], ["Bras droit à temps partagé", "Sur devis"]]],
+    ["Équipes", [["Ateliers de facilitation", "Sur devis"], ["Stage de 3 jours", "Sur devis"], ["Diagnostic d'alignement des objectifs", "Sur devis"]]],
+    ["Créateurs d'entreprise", [["Cercle de motivation mutuelle, plusieurs fois par semaine", "Abonnement mensuel"], ["Coaching individuel", "Sur devis"]]],
+    ["Recherche d'emploi", [["CV et 10 candidatures ciblées", "50 €"], ["Votre IA de candidature", "150 €"]]],
+    ["Outils", [["Votre IA maison, vos données chez vous", "5 000 €"], ["Diagnostic systèmes d'information et data", "1 000 €"], ["Service marketing à temps partagé", "Sur devis"]]],
+    ["Se connaître", [["Ennéagramme, MBTI, DISC, Process Com", "En coaching"]]] ] },
+  proof: { h: "Ils ont grandi avec moi", lead: "Extraits des messages reçus de mes collaborateurs et collègues du groupe SAMSE, à mon départ en novembre 2026.",
+    cats: [["Ils ont grandi", [0, 1, 2, 3]], ["Ils se sont sentis en confiance et compris", [4, 5, 6, 7]], ["Ils ont avancé vite", [8, 9, 10]], ["Ils ont fait des choses incroyables", [11, 12, 13]]] },
+  cv: { h: "Mon parcours", lead: "Dix-sept ans dans la distribution, du produit à la stratégie, en France et en Chine. Sept ans chez SAMSE, dont quatre au comité exécutif.",
+    facts: [["÷ 5 à 20", "références en libre-service, sans perte de chiffre d'affaires, et 10 points de marge en plus"], ["15 M€", "de chiffre d'affaires en 2025 pour Atout Pro, la marque propre créée pour les artisans"], ["3 M€", "de programme ERP sur 3 ans, tenu dans les délais"], ["−30 %", "de prix d'achat sur un appel d'offres européen de 2 millions de pièces"]],
+    tl: [["2023 – 2026", "Directeur Marketing, Offre et Digital, membre du COMEX, groupe SAMSE"], ["2022 – 2025", "Directeur des Systèmes d'Information, membre du COMEX, en direction collégiale"], ["2019 – 2022", "Directeur de l'Offre, puis de l'Offre et Analytics, groupe SAMSE"], ["2014 – 2019", "Directeur Marketing Produit, puis Produit et Sourcing, Ascendeo"], ["2012 – 2014", "Directeur du Développement Produit en Chine, bureau de 15 personnes"], ["2009 – 2012", "Chef de produit, Ascendeo"]],
+    edu: "Master 2 Commerce international, Université Paris-Sorbonne, major de promotion (2009).", pdf: "CV complet en PDF sur simple demande." },
+  contact: { h: "Parlons de votre situation", lead: "Le premier appel de 30 minutes est offert. Choisissez un créneau, ou écrivez-moi en deux lignes où vous en êtes.", mail: "Écrire un e-mail", nobook: "Réservation en ligne bientôt disponible : écrivez-moi en attendant.", where: "Grenoble, et partout en visio" },
+  foot: "Vite plus vite · Piotr Korostelev · Conseil, coaching et facilitation · Grenoble"
+},
+
+en: {
+  lang: "English", short: "EN", htmlTitle: "Vite plus vite · Piotr Korostelev",
+  nav: { home: "Home", offers: "All services", proof: "Testimonials", cv: "Background", contact: "Contact" },
+  book: "Book a call", quick: "Faster, faster", back: "Back to home",
+  hero: { kicker: "Vite plus vite · faster, faster", h1: "You're already moving. I help you move faster.", lead: "Pick the situation that sounds like you. One click, and you'll see what I offer." },
+  steps: { h: "How it works", items: [
+    ["30 minutes", "A first call, free. You tell me where you stand; I tell you whether I can help."],
+    ["A few hours", "One or two working sessions. I prepare beforehand, you decide during."],
+    ["A costed result", "A summary, decisions and tools you keep, AI included."] ] },
+  creds: { h: "Who you'll work with", items: [
+    ["4 years", "on the executive committee of Groupe SAMSE, 7,000 employees"],
+    ["10 years", "of growth at Ascendeo, from €10M to €75M in revenue, including two years in China"],
+    ["5 languages", "French, Russian, English, Chinese, Italian"] ] },
+  teaser: { h: "They grew with me", more: "Read the testimonials" },
+  get: "What you get", how: "How it works", prices: "Packages", recog: "Sound familiar?",
+  others: "See all services", ht: "Prices excluding VAT.",
+  scen: {
+    seul: { big: "I run it alone.", small: "I have a business and I feel alone at the helm. I'd like support, without spending too much time or money, and without putting my reputation at risk.",
+      title: "Discreet support that doesn't eat your time or your budget.",
+      lead: "You stay in charge. I step in briefly, in full confidence, and leave you tools you can use on your own.",
+      gets: ["Someone who has sat on the executive committee of a 7,000-person group", "Decisions prepared and costed in hours, not months", "Confidentiality: nothing leaves our conversations, and your data stays with you"],
+      prices: [["30-minute call", "Free", "Your situation, and whether I can help."], ["Express insight", "€500", "Two 2–3 hour sessions and a costed summary of your options."], ["Part-time right hand", "On quote", "One day a week to prepare your decisions and move projects forward."]],
+      quote: 14 },
+    aligner: { big: "My strengths are slow to line up.", small: "My company has amazing strengths, but things take time to come together. My teams don't own my vision. I need it to work, fast.",
+      title: "Your teams pulling in the same direction. Fast.",
+      lead: "I start from what already works. I listen to the people who make the business, measure the gaps, and together we decide the three actions that align everyone.",
+      gets: ["A map of your strengths and of the friction between teams", "Three priority decisions, costed", "Workshops where your teams build the plan and make it their own"],
+      prices: [["First strengths diagnostic", "€500", "A 2–3 hour interview and a first action to take."], ["Full diagnostic", "€1,500", "Interviews with your teams, a read of your numbers, three costed decisions."], ["Action plan and AI tools", "€3,000", "The step-by-step plan, and AI tools that support you for the whole first year."], ["Workshop or 3-day retreat", "On quote", "World Café, Speedboat, co-development: your team builds, I facilitate."]],
+      quote: 3 },
+    emploi: { big: "I'm looking for a job.", small: "I need to understand my strengths, find a role and a salary that fit me, and get a CV, job leads and cover letters. Fast. Faster.",
+      title: "Applications that hit the mark, starting this week.",
+      lead: "We start from your strengths, target the roles that fit you, and you leave with applications ready to send.",
+      gets: ["Your strengths put in recruiters' words", "A CV and cover letter rewritten for the role you want", "Ten tailored applications, ready to send"],
+      prices: [["CV and 10 targeted applications", "€50", "One hour together, by video or in Grenoble."], ["Your application AI", "€150", "Set up on your background, it drafts a CV and letter for every job ad you find."], ["Strengths review", "On quote", "To know what you do better than others, and where to sell it."]],
+      quote: 1 },
+    fonce: { big: "I go for it.", small: "I'm confident, I decide and I move. I'd like someone to challenge me, as long as they're sharp, get my ideas and don't waste my time.",
+      title: "A sparring partner who keeps up with you.",
+      lead: "Your teams hesitate to push back, and AI tends to agree with you. I ask the awkward questions, with numbers to back them, without slowing you down.",
+      gets: ["Short, prepared exchanges: I read beforehand, you decide during", "The blind spots in your projects, before they cost you", "The eye of a former executive committee member, used to fast decisions"],
+      prices: [["30-minute call", "Free", "Try the method on a real topic."], ["2–3 hour session", "On quote", "One project, one decision, put to the test."], ["Part-time right hand", "On quote", "One day a week, so you never decide alone."]],
+      quote: 8 } },
+  offersPage: { h: "All services", lead: "The same principles everywhere: start from your strengths, move fast, put numbers on it, and leave you the tools.", groups: [
+    ["Business owners", [["Express insight", "€500"], ["Strengths path", "€500 · €1,500 · €3,000"], ["Part-time right hand", "On quote"]]],
+    ["Teams", [["Facilitated workshops", "On quote"], ["3-day retreat", "On quote"], ["Goal alignment diagnostic", "On quote"]]],
+    ["Founders", [["Mutual motivation circle, several times a week", "Monthly subscription"], ["One-to-one coaching", "On quote"]]],
+    ["Job seekers", [["CV and 10 targeted applications", "€50"], ["Your application AI", "€150"]]],
+    ["Tools", [["Your in-house AI, your data stays with you", "€5,000"], ["IT systems and data diagnostic", "€1,000"], ["Part-time marketing department", "On quote"]]],
+    ["Know yourself", [["Enneagram, MBTI, DISC, Process Com", "In coaching"]]] ] },
+  proof: { h: "They grew with me", lead: "Excerpts from messages sent by colleagues at Groupe SAMSE when I left in November 2026. Translated from French.",
+    cats: [["They grew", [0, 1, 2, 3]], ["They felt trusted and understood", [4, 5, 6, 7]], ["They moved fast", [8, 9, 10]], ["They did remarkable things", [11, 12, 13]]] },
+  cv: { h: "My background", lead: "Seventeen years in distribution, from product to strategy, in France and China. Seven years at SAMSE, four of them on the executive committee.",
+    facts: [["÷ 5 to 20", "self-service product lines, with no revenue loss and 10 points more margin"], ["€15M", "revenue in 2025 for Atout Pro, the private label I created for tradespeople"], ["€3M", "ERP programme over 3 years, delivered on time"], ["−30%", "purchase price on a European tender for 2 million units"]],
+    tl: [["2023 – 2026", "Marketing, Offer and Digital Director, executive committee, Groupe SAMSE"], ["2022 – 2025", "Chief Information Officer, executive committee, joint leadership"], ["2019 – 2022", "Offer Director, then Offer and Analytics Director, Groupe SAMSE"], ["2014 – 2019", "Product Marketing Director, then Product and Sourcing Director, Ascendeo"], ["2012 – 2014", "Product Development Director in China, 15-person office"], ["2009 – 2012", "Product Manager, Ascendeo"]],
+    edu: "Master's in International Trade, Université Paris-Sorbonne, top of class (2009).", pdf: "Full CV in PDF on request." },
+  contact: { h: "Let's talk about your situation", lead: "The first 30-minute call is free. Pick a slot, or write me two lines about where you stand.", mail: "Send an email", nobook: "Online booking coming soon: email me in the meantime.", where: "Grenoble, France, and anywhere by video" },
+  foot: "Vite plus vite · Piotr Korostelev · Advisory, coaching and facilitation · Grenoble, France"
+},
+
+ru: {
+  lang: "Русский", short: "RU", htmlTitle: "Vite plus vite · Пётр Коростелев",
+  nav: { home: "Главная", offers: "Все услуги", proof: "Отзывы", cv: "Опыт", contact: "Контакты" },
+  book: "Записаться на звонок", quick: "Быстрее", back: "На главную",
+  hero: { kicker: "Vite plus vite · быстрее, ещё быстрее", h1: "Вы уже в движении. Я помогу двигаться быстрее.", lead: "Выберите ситуацию, в которой узнаёте себя. Один клик — и вы увидите, что я предлагаю." },
+  steps: { h: "Как это работает", items: [
+    ["30 минут", "Первый звонок — бесплатно. Вы рассказываете, где находитесь, я говорю, смогу ли помочь."],
+    ["Несколько часов", "Одна-две рабочие сессии. Я готовлюсь заранее, вы принимаете решения на встрече."],
+    ["Результат в цифрах", "Итоговый документ, решения и инструменты, которые остаются у вас, включая ИИ."] ] },
+  creds: { h: "С кем вы работаете", items: [
+    ["4 года", "в исполнительном комитете группы SAMSE, 7 000 сотрудников"],
+    ["10 лет", "роста в Ascendeo: выручка с 10 до 75 млн €, из них два года в Китае"],
+    ["5 языков", "французский, русский, английский, китайский, итальянский"] ] },
+  teaser: { h: "Они выросли вместе со мной", more: "Читать отзывы" },
+  get: "Что вы получаете", how: "Как это работает", prices: "Форматы", recog: "Узнаёте себя?",
+  others: "Все услуги", ht: "Цены без НДС.",
+  scen: {
+    seul: { big: "Я рулю один.", small: "У меня есть бизнес, и я чувствую себя одиноким в управлении. Хочу поддержки — без больших затрат времени и денег и без риска для репутации.",
+      title: "Незаметная поддержка, которая не съедает ваше время и бюджет.",
+      lead: "Решения остаются за вами. Я подключаюсь ненадолго, конфиденциально, и оставляю инструменты, которыми вы пользуетесь сами.",
+      gets: ["Собеседник, который заседал в исполнительном комитете группы на 7 000 человек", "Решения, подготовленные и просчитанные за часы, а не за месяцы", "Конфиденциальность: ничего не выходит за рамки наших разговоров, данные остаются у вас"],
+      prices: [["Звонок 30 минут", "Бесплатно", "Ваша ситуация и то, смогу ли я помочь."], ["Экспресс-разбор", "500 €", "Две сессии по 2–3 часа и итог с цифрами по вашим вариантам."], ["Правая рука на частичной занятости", "По запросу", "Один день в неделю: готовим решения и двигаем проекты."]],
+      quote: 14 },
+    aligner: { big: "Мои сильные стороны не складываются.", small: "У моей компании невероятные сильные стороны, но всё складывается слишком медленно. Команды не принимают моё видение. Мне нужно, чтобы заработало быстро.",
+      title: "Ваши команды движутся в одну сторону. Быстро.",
+      lead: "Я начинаю с того, что у вас уже работает. Слушаю тех, кто делает компанию, измеряю расхождения, и вместе мы выбираем три действия, которые объединяют всех.",
+      gets: ["Карта ваших сильных сторон и трений между командами", "Три приоритетных решения с расчётом эффекта", "Воркшопы, где команды сами строят план и принимают его как свой"],
+      prices: [["Первая диагностика сильных сторон", "500 €", "Интервью на 2–3 часа и первое действие."], ["Полная диагностика", "1 500 €", "Интервью с командами, анализ цифр, три решения с расчётом."], ["План действий и ИИ-инструменты", "3 000 €", "Пошаговый план и ИИ-инструменты, которые сопровождают вас весь первый год."], ["Воркшоп или трёхдневная сессия", "По запросу", "World Café, Speedboat, коразвитие: команда строит, я модерирую."]],
+      quote: 3 },
+    emploi: { big: "Я ищу работу.", small: "Мне нужно понять свои сильные стороны, найти задачи и зарплату по себе и быстро получить резюме, вакансии и сопроводительные письма. Быстрее.",
+      title: "Отклики, которые попадают в цель, уже на этой неделе.",
+      lead: "Начинаем с ваших сильных сторон, выбираем подходящие позиции — и вы уходите с готовыми откликами.",
+      gets: ["Ваши сильные стороны на языке рекрутеров", "Резюме и письмо, переписанные под нужную позицию", "Десять адаптированных откликов, готовых к отправке"],
+      prices: [["Резюме и 10 целевых откликов", "50 €", "Один час вместе, по видео или в Гренобле."], ["Ваш ИИ для откликов", "150 €", "Настроен на ваш опыт и готовит резюме и письмо под каждую найденную вакансию."], ["Разбор сильных сторон", "По запросу", "Чтобы понять, что вы делаете лучше других и где это продать."]],
+      quote: 1 },
+    fonce: { big: "Я иду вперёд.", small: "Я уверен в себе, решаю и действую. Хочу, чтобы меня кто-то оспаривал — но только умный человек, который понимает мои идеи и не тратит моё время.",
+      title: "Оппонент, который успевает за вами.",
+      lead: "Команды не решаются вам возражать, а ИИ склонен с вами соглашаться. Я задаю неудобные вопросы, с цифрами в руках, не замедляя вас.",
+      gets: ["Короткие подготовленные встречи: я читаю заранее, вы решаете на встрече", "Слепые зоны ваших проектов — до того, как они дорого обойдутся", "Взгляд бывшего члена исполнительного комитета, привыкшего к быстрым решениям"],
+      prices: [["Звонок 30 минут", "Бесплатно", "Проверьте метод на реальной задаче."], ["Сессия 2–3 часа", "По запросу", "Один проект, одно решение — под лупой."], ["Правая рука на частичной занятости", "По запросу", "Один день в неделю, чтобы никогда не решать в одиночку."]],
+      quote: 8 } },
+  offersPage: { h: "Все услуги", lead: "Везде одни и те же принципы: опираться на сильные стороны, двигаться быстро, считать эффект и оставлять вам инструменты.", groups: [
+    ["Руководителям", [["Экспресс-разбор", "500 €"], ["Путь сильных сторон", "500 € · 1 500 € · 3 000 €"], ["Правая рука на частичной занятости", "По запросу"]]],
+    ["Командам", [["Модерация воркшопов", "По запросу"], ["Трёхдневная сессия", "По запросу"], ["Диагностика согласованности целей", "По запросу"]]],
+    ["Основателям", [["Клуб взаимной мотивации, несколько раз в неделю", "Ежемесячная подписка"], ["Индивидуальный коучинг", "По запросу"]]],
+    ["Ищущим работу", [["Резюме и 10 целевых откликов", "50 €"], ["Ваш ИИ для откликов", "150 €"]]],
+    ["Инструменты", [["Ваш собственный ИИ, данные остаются у вас", "5 000 €"], ["Диагностика ИТ-систем и данных", "1 000 €"], ["Маркетинг на аутсорсе, частичная занятость", "По запросу"]]],
+    ["Понять себя", [["Эннеаграмма, MBTI, DISC, Process Com", "В коучинге"]]] ] },
+  proof: { h: "Они выросли вместе со мной", lead: "Отрывки из писем коллег по группе SAMSE, полученных при моём уходе в ноябре 2026 года. Перевод с французского.",
+    cats: [["Они выросли", [0, 1, 2, 3]], ["Они почувствовали доверие и понимание", [4, 5, 6, 7]], ["Они продвинулись быстро", [8, 9, 10]], ["Они сделали невероятное", [11, 12, 13]]] },
+  cv: { h: "Мой опыт", lead: "Семнадцать лет в дистрибуции, от продукта до стратегии, во Франции и в Китае. Семь лет в SAMSE, из них четыре — в исполнительном комитете.",
+    facts: [["÷ 5–20", "позиций в зоне самообслуживания — без потери выручки и плюс 10 пунктов маржи"], ["15 млн €", "выручки в 2025 году у Atout Pro — собственной марки, созданной для мастеров"], ["3 млн €", "программа внедрения ERP на 3 года, в срок"], ["−30 %", "закупочной цены на европейском тендере на 2 млн единиц"]],
+    tl: [["2023 – 2026", "Директор по маркетингу, ассортименту и цифровым технологиям, член COMEX, группа SAMSE"], ["2022 – 2025", "Директор по информационным системам, член COMEX, коллегиальное руководство"], ["2019 – 2022", "Директор по ассортименту, затем по ассортименту и аналитике, группа SAMSE"], ["2014 – 2019", "Директор по продуктовому маркетингу, затем по продукту и закупкам, Ascendeo"], ["2012 – 2014", "Директор по разработке продукта в Китае, офис из 15 человек"], ["2009 – 2012", "Продакт-менеджер, Ascendeo"]],
+    edu: "Магистр международной торговли, Université Paris-Sorbonne, лучший выпускник курса (2009).", pdf: "Полное резюме в PDF — по запросу." },
+  contact: { h: "Давайте обсудим вашу ситуацию", lead: "Первый звонок на 30 минут — бесплатно. Выберите время или напишите в двух строках, где вы сейчас.", mail: "Написать письмо", nobook: "Онлайн-запись скоро появится — пока напишите мне.", where: "Гренобль, и везде по видео" },
+  foot: "Vite plus vite · Пётр Коростелев · Консалтинг, коучинг и модерация · Гренобль"
+} };
+
+/* Témoignages : texte original en français ; traductions anglaises et russes. who = rôle affiché. */
+const Q = [
+ { fr: "La confiance que tu m'as accordée et la façon dont tu as su reconnaître mon travail m'ont aidée à prendre confiance en moi. Tu m'as donné envie de me dépasser, d'oser davantage et de me projeter dans la suite de mon parcours professionnel.",
+   en: "The trust you placed in me and the way you recognised my work helped me gain confidence. You made me want to push myself, to dare more and to picture the next steps of my career.",
+   ru: "Доверие, которое ты мне оказал, и то, как ты признавал мою работу, помогли мне поверить в себя. Ты вдохновил меня превзойти себя, решаться на большее и смотреть дальше в своей карьере.",
+   who: { fr: "Une collaboratrice de mon équipe", en: "A member of my team", ru: "Сотрудница моей команды" } },
+ { fr: "Tu m'as montré les choses sous un autre angle. La façon dont on a travaillé ensemble m'a montré que je pouvais avoir confiance en moi et en mes idées. J'ai grandi grâce à toi.",
+   en: "You showed me things from another angle. The way we worked together showed me I could trust myself and my ideas. I grew thanks to you.",
+   ru: "Ты показал мне всё под другим углом. Наша совместная работа показала, что я могу доверять себе и своим идеям. Я выросла благодаря тебе.",
+   who: { fr: "Une collaboratrice de l'équipe ERP", en: "A member of the ERP team", ru: "Сотрудница команды ERP" } },
+ { fr: "Je voulais te remercier pour la confiance que tu m'as accordée, notamment dans des moments qui n'ont pas toujours été faciles. Elle a beaucoup compté pour moi, m'a aidé à prendre confiance et m'a permis de progresser.",
+   en: "I wanted to thank you for the trust you gave me, especially at times that weren't always easy. It meant a lot to me, helped me gain confidence and allowed me to progress.",
+   ru: "Хочу поблагодарить тебя за доверие, особенно в непростые моменты. Оно много для меня значило, помогло поверить в себя и позволило расти.",
+   who: { fr: "Un chef de produit", en: "A product manager", ru: "Продакт-менеджер" } },
+ { fr: "J'appréciais la manière dont les réunions finissent en émulation collective, qui nous pousse à voir toujours plus loin, plus grand.",
+   en: "I loved the way meetings ended in collective momentum, pushing us to see ever further, ever bigger.",
+   ru: "Мне нравилось, как наши встречи заканчивались общим подъёмом, который толкал нас смотреть всё дальше и масштабнее.",
+   who: { fr: "Une collaboratrice de mon équipe", en: "A member of my team", ru: "Сотрудница моей команды" } },
+ { fr: "Tu faisais avancer les sujets tout en écoutant les avis des autres, qu'ils soient divergents ou pas, avant d'ancrer tes positions. Je ne connais pas beaucoup de personnes au comité exécutif avec cette ouverture d'esprit.",
+   en: "You moved things forward while listening to other people's views, whether they disagreed or not, before settling your position. I don't know many executive committee members with that kind of open mind.",
+   ru: "Ты продвигал вопросы, при этом выслушивая мнения других — согласных и несогласных — прежде чем занять позицию. Я знаю немного членов исполнительного комитета с такой открытостью.",
+   who: { fr: "Un responsable de domaine applicatif", en: "An application domain manager", ru: "Руководитель прикладного направления" } },
+ { fr: "J'ai toujours considéré que tu étais quelqu'un avec qui on pouvait être en désaccord sur certains sujets sans que cela remette en cause la suite de nos relations.",
+   en: "I always felt you were someone you could disagree with on some topics without it affecting our working relationship.",
+   ru: "Я всегда считал, что с тобой можно не соглашаться по каким-то вопросам, и это не ставит под сомнение наши отношения.",
+   who: { fr: "Un directeur de projets informatiques", en: "An IT project director", ru: "Директор ИТ-проектов" } },
+ { fr: "J'ai apprécié ton authenticité et ton écoute lors de notre parcours feedback.",
+   en: "I appreciated your authenticity and your listening during our feedback programme.",
+   ru: "Я ценю твою искренность и умение слушать во время нашей программы обратной связи.",
+   who: { fr: "Un manager", en: "A manager", ru: "Руководитель" } },
+ { fr: "Tu es quelqu'un qui essaie de comprendre les problématiques pour prendre les bonnes décisions, et ce n'est pas tout le monde qui prend ce temps. Et une autre qualité rare : la capacité à se remettre en question.",
+   en: "You take the time to understand the issues before making the right decisions, and not everyone does. And another rare quality: the ability to question yourself.",
+   ru: "Ты стараешься разобраться в проблеме, чтобы принять правильное решение, а на это время находят не все. И ещё одно редкое качество — умение подвергать себя сомнению.",
+   who: { fr: "Une collègue", en: "A colleague", ru: "Коллега" } },
+ { fr: "Ta manière d'aborder les sujets m'a régulièrement poussé dans mes prises de décision, en m'aidant à prendre plus de hauteur. J'en retiens beaucoup de positif.",
+   en: "The way you approached issues regularly pushed me to make decisions, helping me take a broader view. I take away a lot of positives.",
+   ru: "Твой подход к вопросам регулярно подталкивал меня к решениям и помогал смотреть шире. Я вынес из этого много хорошего.",
+   who: { fr: "Un responsable", en: "A department head", ru: "Руководитель направления" } },
+ { fr: "Vers qui je vais pouvoir me tourner pour me débloquer des problématiques ? J'ai pris beaucoup de plaisir à échanger et travailler avec toi, et j'ai appris beaucoup de choses qui me servent au quotidien.",
+   en: "Who am I going to turn to now to get unstuck? I really enjoyed working with you, and I learned a lot of things I use every day.",
+   ru: "К кому мне теперь обращаться, чтобы разблокировать задачи? Мне было очень приятно работать с тобой, и я узнал много того, что пригождается каждый день.",
+   who: { fr: "Un responsable des tarifs", en: "A pricing manager", ru: "Руководитель по ценообразованию" } },
+ { fr: "Merci pour les moyens donnés à cette refonte et ce que tu as négocié pour l'équipe : cela nous a permis d'être dans une bonne dynamique et de garder le rythme soutenu de ces trois années.",
+   en: "Thank you for the resources you secured for this overhaul and what you negotiated for the team: it kept us in a good dynamic and sustained the fast pace of these three years.",
+   ru: "Спасибо за ресурсы, выделенные на этот проект, и за то, что ты добился для команды: это дало нам хороший импульс и позволило держать высокий темп все три года.",
+   who: { fr: "Un responsable de domaine applicatif", en: "An application domain manager", ru: "Руководитель прикладного направления" } },
+ { fr: "Je trouve que tu avais réussi à faire un peu bouger le monolithe SAMSE. Et c'est une chose rare.",
+   en: "I think you managed to get the SAMSE monolith moving a little. And that's a rare thing.",
+   ru: "По-моему, тебе удалось немного сдвинуть монолит SAMSE. А это редкость.",
+   who: { fr: "Un collègue", en: "A colleague", ru: "Коллега" } },
+ { fr: "Tu as bousculé les lignes de cette grande société, tu as fait partie de cette belle transformation d'entreprise.",
+   en: "You shook up the lines of this large company; you were part of its great transformation.",
+   ru: "Ты сдвинул привычные рамки этой большой компании и стал частью её прекрасной трансформации.",
+   who: { fr: "Une formatrice", en: "A trainer", ru: "Тренер по адаптации" } },
+ { fr: "Ta vision, ton approche souvent disruptive, ta capacité à remettre en cause les schémas ancestraux, à construire, à avancer, ton écoute, ton intelligence font qu'on a envie de bosser avec toi, assurément !",
+   en: "Your vision, your often disruptive approach, your ability to challenge age-old patterns, to build, to move forward, your listening and your intelligence make people want to work with you. No doubt about it!",
+   ru: "Твоё видение, часто прорывной подход, умение ломать вековые шаблоны, строить, двигаться вперёд, слушать, твой ум — со всем этим точно хочется работать!",
+   who: { fr: "Un manager", en: "A manager", ru: "Руководитель" } },
+ { fr: "Vers qui je vais pouvoir me tourner pour me débloquer des problématiques ?",
+   en: "Who am I going to turn to now to get unstuck?",
+   ru: "К кому мне теперь обращаться, чтобы разблокировать задачи?",
+   who: { fr: "Un responsable des tarifs", en: "A pricing manager", ru: "Руководитель по ценообразованию" } }
+];
+
+
+T.fr.nav.blog = "Carnet"; T.en.nav.blog = "Journal"; T.ru.nav.blog = "Заметки";
+T.fr.blog = { h: "Carnet", lead: "Ce que j'ai vécu, traversé et appris. Mon avis sur quelques grandes questions.", read: "Lire", back: "Tous les textes", talk: "En parler avec moi",
+ posts: [
+ { slug: "peur", title: "La peur, une alliée que j'ai fini par congédier",
+   dek: "La peur a été pour moi un professeur cruel et un coach tyrannique. Elle m'a aussi rendu meilleur dans mon métier. Voici ce qu'elle m'a coûté, et ce qu'elle m'a donné.",
+   body: [
+   ["p", "La peur a longtemps été une fidèle alliée. Un professeur cruel, un coach tyrannique. Mais aussi des œillères, et un barrage contre les relations. Je sais ce qu'elle m'a fait perdre. Je sais aussi ce qu'elle m'a permis de développer."],
+   ["h", "La peur montre les dangers"],
+   ["p", "Comme chef de produit, puis comme directeur du développement produit et du sourcing en Asie, j'ai passé des années à anticiper les risques : tout ce qui pouvait mal tourner dans une production, dans la conception d'un produit, dans une inspection qualité."],
+   ["p", "Les délais étaient vitaux. Un téléphone, un iPhone par exemple, arrive en magasin quelques jours après son annonce, et les accessoires doivent y être le même jour. Or, pour fabriquer une coque, il faut souvent un moule d'injection, qui demande des jours, voire des semaines. Ensuite, il faut injecter la matière, parfois la coller ou la coudre avec du cuir ou du simili-cuir, emballer, livrer."],
+   ["p", "Il faut donc obtenir les informations sur les téléphones bien avant leur publication, et ne perdre aucune heure sur une production défectueuse. Il faut aussi accepter de lancer des productions sur des informations qui ne sont pas confirmées. Si le téléphone fait un demi-millimètre de plus que prévu, tout part à la poubelle. Il faut prendre des risques, et les peser."],
+   ["p", "Ma peur exacerbée m'a rendu fort à ce jeu-là. J'ai été un excellent gestionnaire de produits : j'ai choisi des partenaires, passé des commandes, et tenu les délais."],
+   ["h", "Ce qu'elle m'a coûté"],
+   ["p", "Mais la peur m'a coupé des gens. Elle m'a coupé de l'envie, et du plaisir. J'étais fier de bien faire mon travail, mais je manquais de chaleur avec les autres. Ce qui m'intéressait, c'était de faire bien, et rien d'autre."],
+   ["h", "Aujourd'hui"],
+   ["p", "Je me suis débarrassé de la peur. Les forces que j'ai développées sous son emprise sont toujours là. Mais le bonheur que j'éprouve depuis qu'elle m'a quitté n'a pas de prix. Je respecte celui que j'étais, et je savoure celui que je suis."]],
+   cta: "Si vous voulez passer de l'un à l'autre, je serais heureux d'en parler avec vous.", ctaLink: "contact" },
+ { slug: "vitesse", title: "Pourquoi j'aime aller vite",
+   dek: "Aller vite procure une forme de jouissance, ouvre des portes et rassemble les équipes. Mais plus on va vite, plus on a besoin de quelqu'un qui sache nous challenger sans nous ralentir.",
+   body: [
+   ["h", "Le plaisir de la vitesse"],
+   ["p", "Faire les choses vite procure une forme de jouissance. On se sent meilleur que ceux qui n'iraient pas aussi vite. On a le sentiment de voler des minutes à la vie : une fois le travail prévu terminé, on peut faire autre chose, qui n'aurait pas tenu dans ce temps-là. On se sent plus de valeur."],
+   ["p", "La vitesse ouvre aussi des portes : répondre à un appel d'offres, saisir une occasion qui n'existe que pour ceux qui sont prêts à temps. Elle peut faire entrer dans un état de flow, où l'on ne se pose plus de questions inutiles et où l'on veut préserver l'élan créé."],
+   ["h", "La vitesse rassemble"],
+   ["p", "Tout le monde veut rejoindre quelqu'un qui avance vite et qui réussit. J'ai eu la chance de travailler avec plusieurs dirigeants rapides. Leurs équipes les respectaient pour ça, et moi aussi."],
+   ["p", "J'ai toujours poussé mes équipes à aller vite. Les outils m'y ont aidé : Excel, puis Power BI, les outils d'automatisation, et aujourd'hui l'intelligence artificielle. Des alliés précieux, et de plus en plus puissants."],
+   ["h", "Aller vite sans perdre la vue d'ensemble"],
+   ["p", "Quand on va vite, on veut aussi, heureusement, garder une vision d'ensemble. C'est là qu'il est bon d'être challengé. Mais pour l'être sans perdre le temps si fièrement gagné, le challenge doit être solide, puissant et pertinent."],
+   ["p", "Celui qui challenge doit comprendre la situation vite, garder son libre arbitre, ne pas se laisser influencer, et ne pas jouer l'avocat du diable pour le plaisir. Parfois, tout est bon et il n'y a rien à ajouter. Parfois, il y a des graines à planter pour plus tard."],
+   ["p", "Ce n'est simple ni avec ses collaborateurs, ni avec ses supérieurs, même si c'est leur rôle, ni même avec l'IA."]],
+   cta: "Si vous le souhaitez, je peux jouer ce rôle. Je peux aussi vous faire entrer dans un cercle où vous le jouerez les uns pour les autres, avec des outils qui permettent de le faire en quelques dizaines de minutes, en profondeur.", ctaLink: "fonce" } ] };
+
+T.en.blog = { h: "Journal", lead: "What I've lived through and learned. My view on a few big questions.", read: "Read", back: "All posts", talk: "Talk to me about it",
+ posts: [
+ { slug: "peur", title: "Fear: an ally I finally let go",
+   dek: "Fear was a cruel teacher and a tyrannical coach. It also made me better at my job. Here is what it cost me, and what it gave me.",
+   body: [
+   ["p", "For a long time, fear was a faithful ally. A cruel teacher, a tyrannical coach. But also blinkers, and a wall between me and other people. I know what it made me lose. I also know what it helped me build."],
+   ["h", "Fear shows you the dangers"],
+   ["p", "As a product manager, then as product development and sourcing director in Asia, I spent years anticipating risks: everything that could go wrong in production, in product design, in a quality inspection."],
+   ["p", "Deadlines were vital. A phone, an iPhone for example, reaches stores a few days after it is announced, and the accessories have to be there the same day. Yet making a case often takes an injection mould, which needs days or even weeks. Then the material has to be injected, sometimes glued or stitched to leather or faux leather, packaged and shipped."],
+   ["p", "So you need the phone's specifications well before they are public, and you cannot lose a single hour on faulty production. You also have to accept launching production on unconfirmed information. If the phone ends up half a millimetre bigger, everything goes in the bin. You have to take risks, and weigh them."],
+   ["p", "My heightened fear made me strong at that game. I was an excellent product manager: I chose partners, placed orders and hit the deadlines."],
+   ["h", "What it cost me"],
+   ["p", "But fear cut me off from people. It cut me off from desire, and from pleasure. I was proud of doing my job well, but I lacked warmth with others. All I cared about was doing well, and nothing else."],
+   ["h", "Today"],
+   ["p", "I have let go of fear. The strengths I built under its grip are still with me. But the happiness I have felt since it left is priceless. I respect who I was, and I savour who I am."]],
+   cta: "If you would like to move from one to the other, I'd be glad to talk about it with you.", ctaLink: "contact" },
+ { slug: "vitesse", title: "Why I love to go fast",
+   dek: "Speed brings a kind of thrill, opens doors and brings teams together. But the faster you go, the more you need someone who can challenge you without slowing you down.",
+   body: [
+   ["h", "The pleasure of speed"],
+   ["p", "Doing things fast brings a kind of thrill. You feel better than those who couldn't keep up. You feel you are stealing minutes from life: once the planned work is done, you can do something else that would never have fitted in that time. You feel more valuable."],
+   ["p", "Speed also opens doors: answering a tender, seizing an opportunity that only exists for those who are ready in time. It can bring you into a state of flow, where you stop asking pointless questions and want to protect the momentum you have built."],
+   ["h", "Speed brings people together"],
+   ["p", "Everyone wants to join someone who moves fast and succeeds. I was lucky to work with several fast leaders. Their teams respected them for it, and so did I."],
+   ["p", "I have always pushed my teams to go fast. Tools helped: Excel, then Power BI, automation tools, and today artificial intelligence. Precious allies, and ever more powerful ones."],
+   ["h", "Going fast without losing the big picture"],
+   ["p", "When you go fast, you also want, fortunately, to keep the big picture. That's when it helps to be challenged. But to be challenged without losing the time you were so proud to gain, the challenge has to be solid, powerful and relevant."],
+   ["p", "The challenger has to grasp the situation quickly, keep their own judgement, not be swayed, and not play devil's advocate for the fun of it. Sometimes everything is right and there is nothing to add. Sometimes there are seeds to plant for later."],
+   ["p", "That isn't easy with your team, nor with your bosses, even though it is their job, nor even with AI."]],
+   cta: "If you wish, I can play that role. I can also bring you into a circle where you play it for one another, with tools that make it possible in a few dozen minutes, in depth.", ctaLink: "fonce" } ] };
+
+T.ru.blog = { h: "Заметки", lead: "То, что я прожил, прошёл и понял. Моё мнение о нескольких больших вопросах.", read: "Читать", back: "Все тексты", talk: "Обсудить со мной",
+ posts: [
+ { slug: "peur", title: "Страх: союзник, с которым я в итоге расстался",
+   dek: "Страх был для меня жестоким учителем и тираническим тренером. Он же сделал меня сильнее в профессии. Вот чего он мне стоил и что он мне дал.",
+   body: [
+   ["p", "Долгое время страх был моим верным союзником. Жестоким учителем, тираническим тренером. Но и шорами, и стеной между мной и людьми. Я знаю, что он у меня отнял. И знаю, что он помог мне развить."],
+   ["h", "Страх показывает опасности"],
+   ["p", "Будучи продакт-менеджером, а затем директором по разработке продукта и закупкам в Азии, я годами предвидел риски: всё, что могло пойти не так на производстве, при разработке продукта, на инспекции качества."],
+   ["p", "Сроки были критичны. Телефон, например iPhone, появляется в магазинах через несколько дней после анонса, и аксессуары должны быть там в тот же день. А чтобы сделать чехол, часто нужна пресс-форма для литья, на которую уходят дни, а то и недели. Потом нужно отлить материал, иногда приклеить или пришить кожу или кожзаменитель, упаковать и доставить."],
+   ["p", "Значит, нужно получить данные о телефоне задолго до того, как они станут публичными, и не терять ни часа на бракованное производство. И нужно решаться запускать производство на неподтверждённых данных. Если телефон окажется на полмиллиметра больше, всё отправится в мусор. Нужно рисковать — и взвешивать риски."],
+   ["p", "Мой обострённый страх сделал меня сильным в этой игре. Я был отличным управляющим продуктами: выбирал партнёров, размещал заказы и держал сроки."],
+   ["h", "Чего он мне стоил"],
+   ["p", "Но страх отрезал меня от людей. Отрезал от желания и от удовольствия. Я гордился тем, что хорошо делаю свою работу, но мне не хватало тепла в отношениях. Меня интересовало только одно — делать хорошо."],
+   ["h", "Сегодня"],
+   ["p", "Я избавился от страха. Сильные стороны, которые я развил под его властью, остались со мной. Но счастье, которое я испытываю с тех пор, как он ушёл, бесценно. Я уважаю того, кем я был, и наслаждаюсь тем, кто я есть."]],
+   cta: "Если вы хотите пройти этот путь от одного к другому, я с радостью поговорю об этом с вами.", ctaLink: "contact" },
+ { slug: "vitesse", title: "Почему я люблю скорость",
+   dek: "Скорость даёт особое удовольствие, открывает двери и объединяет команды. Но чем быстрее вы движетесь, тем нужнее тот, кто умеет оспорить вас, не замедляя.",
+   body: [
+   ["h", "Удовольствие от скорости"],
+   ["p", "Делать всё быстро — это особое наслаждение. Чувствуешь себя лучше тех, кто не успел бы так же. Кажется, что крадёшь у жизни минуты: закончив запланированное, можно успеть что-то ещё, что в это время никогда бы не уместилось. Чувствуешь себя ценнее."],
+   ["p", "Скорость открывает и двери: ответить на тендер, поймать возможность, которая есть только у тех, кто готов вовремя. Она может ввести в состояние потока, где перестаёшь задавать лишние вопросы и хочешь сохранить набранный темп."],
+   ["h", "Скорость объединяет"],
+   ["p", "Все хотят присоединиться к тому, кто быстро движется и добивается успеха. Мне повезло работать с несколькими быстрыми руководителями. Их команды уважали их за это, и я тоже."],
+   ["p", "Я всегда подталкивал свои команды к скорости. Помогали инструменты: Excel, затем Power BI, средства автоматизации и сегодня искусственный интеллект. Бесценные союзники, и всё более мощные."],
+   ["h", "Быстро, но не теряя общей картины"],
+   ["p", "Когда движешься быстро, хочется, к счастью, сохранить и общую картину. Тут и полезно, чтобы тебя оспаривали. Но чтобы не потерять время, которым так гордишься, вызов должен быть основательным, сильным и по делу."],
+   ["p", "Тот, кто оспаривает, должен быстро понять ситуацию, сохранять свободу суждения, не поддаваться влиянию и не играть в адвоката дьявола ради удовольствия. Иногда всё правильно и добавить нечего. Иногда нужно посеять семена на будущее."],
+   ["p", "Это непросто ни с подчинёнными, ни с руководством, хотя это и их роль, ни даже с ИИ."]],
+   cta: "Если хотите, я могу сыграть эту роль. А ещё могу пригласить вас в круг, где вы будете делать это друг для друга — с инструментами, которые позволяют сделать это глубоко за несколько десятков минут.", ctaLink: "fonce" } ] };
+
+
+/* ===== V5 : annotations (jaune = à vérifier, bleu = proposition) ===== */
+const Y=(t,n)=>`<mark class="ann y">${t}<span class="anote">${n}</span></mark>`;
+const B=(t,n)=>`<mark class="ann b">${t}<span class="anote">${n}</span></mark>`;
+const PHOTO="assets/piotr.jpg";
+const CV={fr:"assets/Piotr-Korostelev-CV-FR.pdf",en:"assets/Piotr-Korostelev-CV-EN.pdf",ru:"assets/Piotr-Korostelev-CV-RU.pdf"};
+const MAIL_NOW="piotr.korostelev@gmail.com";
+
+/* prix proposés à la place des « sur devis » */
+const PX={
+ fr:{session:Y("300 €","Prix proposé : à valider"),brasdroit:Y("dès 3 000 € / mois","Prix proposé, sur la base d'un jour par semaine"),stage:Y("dès 4 500 €","Prix proposé pour 3 jours : à valider"),atelier:Y("2 500 € la journée","Repris du business plan v3"),bilan:Y("290 €","Prix proposé : à valider"),cercle:Y("90 € / mois","Prix proposé en décembre : à valider"),coaching:Y("150 € la séance","Prix proposé : à valider")},
+ en:{session:Y("€300","Prix proposé : à valider"),brasdroit:Y("from €3,000 / month","Prix proposé"),stage:Y("from €4,500","Prix proposé"),atelier:Y("€2,500 per day","Repris du business plan v3"),bilan:Y("€290","Prix proposé"),cercle:Y("€90 / month","Prix proposé"),coaching:Y("€150 per session","Prix proposé")},
+ ru:{session:Y("300 €","Prix proposé : à valider"),brasdroit:Y("от 3 000 € / мес.","Prix proposé"),stage:Y("от 4 500 €","Prix proposé"),atelier:Y("2 500 € в день","Repris du business plan v3"),bilan:Y("290 €","Prix proposé"),cercle:Y("90 € / мес.","Prix proposé"),coaching:Y("150 € за сессию","Prix proposé")}};
+for(const L of ["fr","en","ru"]){const s=T[L].scen,p=PX[L];
+ s.seul.prices[2][1]=p.brasdroit;
+ s.aligner.prices[3][1]=p.stage;s.aligner.prices[3][0]+=" · "+p.atelier;
+ s.emploi.prices[2][1]=p.bilan;
+ s.fonce.prices[1][1]=p.session;s.fonce.prices[2][1]=p.brasdroit;
+ const g=T[L].offersPage.groups;
+ g[0][1][2][1]=p.brasdroit;g[1][1][0][1]=p.atelier;g[1][1][1][1]=p.stage;g[2][1][0][1]=p.cercle;g[2][1][1][1]=p.coaching;
+}
+
+/* délai visible et exemple réel par situation */
+const DELAY={fr:"Premier résultat en 7 jours",en:"First result within 7 days",ru:"Первый результат за 7 дней"};
+const CASEH={fr:["Un exemple de mon parcours","Avant","Ce que j'ai fait","Résultat"],en:["An example from my track record","Before","What I did","Result"],ru:["Пример из моего опыта","До","Что я сделал","Результат"]};
+const CASES={
+ fr:{seul:["Une enseigne de négoce voulait savoir où sa marque propre pouvait gagner de la marge.","En quelques heures, avec l'IA, j'ai croisé ses ventes par agence, par gamme et par client.","La marge à gagner, chiffrée agence par agence, présentée à la direction de l'enseigne."],
+     aligner:["Des libres-services avec trop de références, des équipes achats et des magasins qui ne tiraient pas dans le même sens.","J'ai conçu et piloté la refonte de l'assortiment de A à Z, avec les achats et les enseignes, outils compris.","5 à 20 fois moins de références, sans perte de chiffre d'affaires, et 10 points de marge en plus."],
+     emploi:["Moi-même, en novembre 2026 : une recherche de poste à mener vite, sur plusieurs types de postes.","J'ai construit l'IA qui adapte mon CV et mes lettres à chaque offre, en cinq langues.","Des candidatures ciblées en quelques minutes chacune. C'est cet outil que je règle pour vous."],
+     fonce:["Un appel d'offres européen sur 2 millions de chargeurs, avec des délais très courts.","J'ai challengé le cahier des charges et organisé un double approvisionnement, pour ne pas dépendre d'un seul fournisseur.","30 % de baisse du prix d'achat, et le marché remporté."],
+     createur:["Moi-même, en 2026 : la création de ma société, seul face aux décisions.","Je me suis entouré : un coach, un mentor, un groupe qui avance chaque semaine, des outils IA.","Une offre en quatre versions et un business plan en trois semaines. C'est ce cadre que je vous propose."]},
+ en:{seul:["A trade distribution brand wanted to know where its private label could gain margin.","In a few hours, with AI, I cross-analysed its sales by branch, product range and customer.","The margin to gain, costed branch by branch, presented to the brand's management."],
+     aligner:["Self-service areas with too many products, and buyers and stores pulling in different directions.","I designed and led the range overhaul end to end, with buyers and store brands, tools included.","5 to 20 times fewer products, no revenue loss, and 10 more points of margin."],
+     emploi:["Me, in November 2026: a job search to run fast, across several types of roles.","I built the AI that tailors my CV and letters to each job ad, in five languages.","Targeted applications in minutes each. That's the tool I set up for you."],
+     fonce:["A European tender for 2 million chargers, on very short deadlines.","I challenged the specification and organised dual sourcing, so we didn't depend on a single supplier.","Purchase price down 30%, and the contract won."],
+     createur:["Me, in 2026: starting my own company, alone with the decisions.","I surrounded myself: a coach, a mentor, a group that moves forward every week, AI tools.","An offer in four versions and a business plan in three weeks. That's the framework I offer you."]},
+ ru:{seul:["Сеть дистрибуции хотела понять, где её собственная марка может заработать больше маржи.","За несколько часов с помощью ИИ я сопоставил продажи по филиалам, ассортиментным группам и клиентам.","Потенциал маржи, посчитанный по каждому филиалу и представленный руководству сети."],
+     aligner:["Зоны самообслуживания со слишком широким ассортиментом; закупщики и магазины тянули в разные стороны.","Я спроектировал и провёл обновление ассортимента от начала до конца — с закупками и сетями, включая инструменты.","В 5–20 раз меньше позиций, без потери выручки и плюс 10 пунктов маржи."],
+     emploi:["Я сам, ноябрь 2026: поиск работы, который нужно провести быстро, на разные позиции.","Я создал ИИ, который адаптирует моё резюме и письма под каждую вакансию на пяти языках.","Целевой отклик за несколько минут. Именно этот инструмент я настраиваю для вас."],
+     fonce:["Европейский тендер на 2 миллиона зарядных устройств в очень сжатые сроки.","Я оспорил техническое задание и организовал двух поставщиков, чтобы не зависеть от одного.","Закупочная цена ниже на 30 %, и контракт выигран."],
+     createur:["Я сам, 2026 год: создание своей компании, один на один с решениями.","Я окружил себя: коуч, наставник, группа, которая движется каждую неделю, ИИ-инструменты.","Предложение в четырёх версиях и бизнес-план за три недели. Именно эту рамку я предлагаю вам."]}};
+
+/* cinquième bulle : créateurs */
+T.fr.scen.createur={big:"Je me lance.",small:"Je crée mon entreprise. Je suis seul face à mes décisions et chaque semaine compte. J'ai besoin d'un cadre, et d'autres qui avancent avec moi.",
+ title:"Créez vite, sans rester seul.",lead:"Un cadre qui vous fait avancer chaque semaine : des objectifs courts, un groupe de créateurs qui s'engagent les uns envers les autres, et un coach quand une décision demande plus de temps.",
+ gets:["Trois objectifs par semaine, tenus devant un groupe","Des blocages levés en 30 minutes, plusieurs fois par semaine","Un coaching individuel pour les grandes décisions : offre, prix, associés"],
+ prices:[["Appel de 30 minutes","Offert","Votre projet, et si le cercle vous convient."],["Cercle des créateurs",PX.fr.cercle,"Trois rendez-vous de 30 minutes par semaine, en visio."],["Coaching individuel",PX.fr.coaching,"Une séance d'une à deux heures, quand vous en avez besoin."]],quote:6};
+T.en.scen.createur={big:"I'm starting out.",small:"I'm starting my company. I'm alone with my decisions and every week counts. I need a framework, and others moving forward with me.",
+ title:"Start fast, without being alone.",lead:"A framework that moves you forward every week: short goals, a group of founders committed to each other, and a coach when a decision needs more time.",
+ gets:["Three goals a week, kept in front of a group","Blockers cleared in 30 minutes, several times a week","One-to-one coaching for big decisions: offer, pricing, partners"],
+ prices:[["30-minute call","Free","Your project, and whether the circle suits you."],["Founders' circle",PX.en.cercle,"Three 30-minute sessions a week, by video."],["One-to-one coaching",PX.en.coaching,"A one- to two-hour session, when you need it."]],quote:6};
+T.ru.scen.createur={big:"Я начинаю.",small:"Я создаю свою компанию. Я один на один с решениями, и каждая неделя на счету. Мне нужна рамка и люди, которые движутся вместе со мной.",
+ title:"Создавайте быстро и не в одиночку.",lead:"Рамка, которая двигает вас каждую неделю: короткие цели, группа основателей, которые держат слово друг перед другом, и коуч, когда решение требует больше времени.",
+ gets:["Три цели в неделю — перед группой","Блоки снимаются за 30 минут, несколько раз в неделю","Индивидуальный коучинг для больших решений: предложение, цены, партнёры"],
+ prices:[["Звонок 30 минут","Бесплатно","Ваш проект и подходит ли вам клуб."],["Клуб основателей",PX.ru.cercle,"Три встречи по 30 минут в неделю, по видео."],["Индивидуальный коучинг",PX.ru.coaching,"Сессия на 1–2 часа, когда нужно."]],quote:6};
+
+/* FAQ, je fais / je ne fais pas, mentions légales, libellés divers */
+const EXTRA={
+ fr:{faq:{h:"Questions fréquentes",items:[
+   ["Combien ça coûte ?","Le premier appel est offert. Ensuite, chaque formule a son prix, affiché sur sa page. Pas de forfait caché, pas d'engagement de durée."],
+   ["Est-ce confidentiel ?","Oui. Rien de ce que vous me dites ne sort de nos échanges. Les outils IA que j'installe peuvent tourner sur votre ordinateur, sans envoyer vos données ailleurs."],
+   ["Et si ça ne m'apporte rien ?",Y("Si l'éclairage express ne vous donne pas au moins une décision utile, je ne le facture pas.","Garantie proposée : à décider")],
+   ["Dans quelles langues ?","Français, anglais, russe. Je peux aussi travailler en chinois et en italien."],
+   ["Où ?","À Grenoble et dans la région, à Lyon, à Paris, et partout en visio."]]},
+  dd:{h:"Ce que je fais, ce que je ne fais pas",do:["Diagnostiquer vite, à partir de vos forces","Chiffrer les décisions","Faire travailler vos équipes ensemble","Installer des outils IA que vous gardez","Vous challenger, franchement"],dont:["M'installer chez vous pendant des mois","Décider à votre place","Faire de la thérapie : je travaille sur l'action","Vous vendre un logiciel"]},
+  legal:{nav:"Mentions légales",h:"Mentions légales",rows:[["Éditeur","Piotr Korostelev, "+Y("SASU en cours de création, SIREN à venir","À compléter dès l'immatriculation")+", Claix (Isère)"],["Contact",MAIL_NOW+" · 06 67 82 67 04"],["Hébergement",Y("Claude (Anthropic) pour cette version de travail","À remplacer par OVH ou GitHub Pages à la mise en ligne définitive")],["Données personnelles","Les messages reçus servent uniquement à vous répondre. Ce site ne dépose pas de cookie publicitaire. Il mémorise seulement la langue choisie, sur votre appareil."],["Témoignages","Extraits de messages reçus, publiés "+Y("avec l'accord de leurs auteurs","Accords à obtenir avant publication définitive")+"."]]},
+  cvdl:"Télécharger mon CV (PDF)",cvother:"Autres langues :",consent:Y("Accord des auteurs en cours de demande.","Demander l'accord de chacun avant diffusion large"),
+  book2:Y("Réservation en ligne : bientôt.","Coller ici le lien de la page de réservation Google Agenda"),mailnote:Y("","Passer à piotr@viteplusvite.fr une fois la boîte créée chez OVH"),
+  legend:"Version de travail. En jaune : à vérifier. En bleu : mes propositions.",hide:"Masquer les annotations",show:"Afficher les annotations",photoAlt:"Piotr Korostelev",me:"Piotr Korostelev",meline:"Ancien membre du comité exécutif du groupe SAMSE"},
+ en:{faq:{h:"Frequently asked questions",items:[
+   ["How much does it cost?","The first call is free. After that, each package has its price, shown on its page. No hidden fees, no minimum term."],
+   ["Is it confidential?","Yes. Nothing you tell me leaves our conversations. The AI tools I set up can run on your own computer, without sending your data anywhere."],
+   ["What if it doesn't help?",Y("If the express insight doesn't give you at least one useful decision, I don't charge for it.","Garantie proposée : à décider")],
+   ["In which languages?","French, English, Russian. I can also work in Chinese and Italian."],
+   ["Where?","Grenoble and the region, Lyon, Paris, and anywhere by video."]]},
+  dd:{h:"What I do, what I don't",do:["Diagnose fast, starting from your strengths","Put numbers on decisions","Get your teams working together","Set up AI tools you keep","Challenge you, frankly"],dont:["Move in for months","Decide for you","Do therapy: I work on action","Sell you software"]},
+  legal:{nav:"Legal notice",h:"Legal notice",rows:[["Publisher","Piotr Korostelev, "+Y("company being registered","À compléter")+", Claix, France"],["Contact",MAIL_NOW+" · +33 6 67 82 67 04"],["Hosting",Y("Claude (Anthropic), working version","À remplacer")],["Personal data","Messages received are used only to reply to you. This site sets no advertising cookies. It only remembers your chosen language, on your device."],["Testimonials","Excerpts from messages received, published "+Y("with their authors' consent","Accords à obtenir")+"."]]},
+  cvdl:"Download my CV (PDF)",cvother:"Other languages:",consent:Y("Authors' consent being requested.","Accords à obtenir"),
+  book2:Y("Online booking: coming soon.","Lien de réservation à coller"),mailnote:Y("","Adresse viteplusvite à créer"),
+  legend:"Working version. Yellow: to check. Blue: my proposals.",hide:"Hide notes",show:"Show notes",photoAlt:"Piotr Korostelev",me:"Piotr Korostelev",meline:"Former executive committee member, Groupe SAMSE"},
+ ru:{faq:{h:"Частые вопросы",items:[
+   ["Сколько это стоит?","Первый звонок — бесплатно. Дальше у каждого формата своя цена, она указана на его странице. Без скрытых платежей и без обязательств по сроку."],
+   ["Это конфиденциально?","Да. Ничто из сказанного не выходит за рамки наших разговоров. ИИ-инструменты, которые я настраиваю, могут работать на вашем компьютере, никуда не отправляя данные."],
+   ["А если это мне ничего не даст?",Y("Если экспресс-разбор не даст вам хотя бы одного полезного решения, я его не выставляю к оплате.","Garantie proposée : à décider")],
+   ["На каких языках?","Французский, английский, русский. Могу работать также на китайском и итальянском."],
+   ["Где?","Гренобль и регион, Лион, Париж и везде по видео."]]},
+  dd:{h:"Что я делаю и чего не делаю",do:["Быстрая диагностика от ваших сильных сторон","Решения с расчётом эффекта","Работа команд вместе","ИИ-инструменты, которые остаются у вас","Честный вызов вашим идеям"],dont:["Сидеть у вас месяцами","Решать за вас","Психотерапия: я работаю с действиями","Продавать вам софт"]},
+  legal:{nav:"Правовая информация",h:"Правовая информация",rows:[["Издатель","Пётр Коростелев, "+Y("компания в процессе регистрации","À compléter")+", Кле, Франция"],["Контакты",MAIL_NOW+" · +33 6 67 82 67 04"],["Хостинг",Y("Claude (Anthropic), рабочая версия","À remplacer")],["Персональные данные","Полученные сообщения используются только для ответа. Сайт не ставит рекламных cookie. Он запоминает только выбранный язык на вашем устройстве."],["Отзывы","Отрывки из полученных писем, опубликованы "+Y("с согласия авторов","Accords à obtenir")+"."]]},
+  cvdl:"Скачать резюме (PDF)",cvother:"Другие языки:",consent:Y("Согласие авторов запрашивается.","Accords à obtenir"),
+  book2:Y("Онлайн-запись: скоро.","Lien de réservation à coller"),mailnote:Y("","Adresse viteplusvite à créer"),
+  legend:"Рабочая версия. Жёлтым — проверить. Синим — мои предложения.",hide:"Скрыть пометки",show:"Показать пометки",photoAlt:"Пётр Коростелев",me:"Пётр Коростелев",meline:"Бывший член исполнительного комитета группы SAMSE"}};
+for(const L of ["fr","en","ru"]){Object.assign(T[L],EXTRA[L]);T[L].delay=DELAY[L];T[L].caseh=CASEH[L];
+ for(const k in CASES[L])T[L].scen[k].case=CASES[L][k];}
+
+/* ===== V6 : promesses dans les boutons, bio courte, 5 × 30 min, double citation ===== */
+const CTA={fr:{seul:"Je gagne un soutien",aligner:"J'aligne nos forces",emploi:"Je postule en confiance",fonce:"Je me fais challenger",createur:"J'avance chaque semaine"},
+ en:{seul:"I get support",aligner:"I align our strengths",emploi:"I apply with confidence",fonce:"I get challenged",createur:"I move forward every week"},
+ ru:{seul:"Я получаю поддержку",aligner:"Я объединяю наши сильные стороны",emploi:"Я откликаюсь уверенно",fonce:"Я принимаю вызов",createur:"Я двигаюсь каждую неделю"}};
+const BIO={fr:["DSI du groupe SAMSE","Directeur marketing, offre et digital SAMSE","COMEX et CODIR SAMSE","CODIR Ascendeo","Filiale en Chine cofondée","Major de promo","5 langues","Père de 3 enfants"],
+ en:["CIO, Groupe SAMSE","Marketing, offer and digital director, SAMSE","SAMSE executive and management committees","Management committee, Ascendeo","Co-founded a subsidiary in China","Top of class","5 languages","Father of 3"],
+ ru:["ИТ-директор группы SAMSE","Директор по маркетингу, ассортименту и цифровым технологиям SAMSE","Исполнительный комитет и правление SAMSE","Правление Ascendeo","Соучредитель филиала в Китае","Лучший выпускник курса","5 языков","Отец троих детей"]};
+const STEPS={fr:{h:"Comment ça se passe",items:[["30 minutes","Un premier appel, offert. Vous me dites où vous en êtes, je vous dis si je peux vous aider."],["5 × 30 minutes","Cinq rendez-vous courts, à votre rythme. Je prépare avant, vous décidez pendant."],[Y("Un résultat que vous pouvez compter","Résultat chiffré à choisir ensemble : voir mes propositions"),"Du temps gagné, de l'argent gagné ou économisé, des décisions prises. Et des outils que vous gardez."]]},
+ en:{h:"How it works",items:[["30 minutes","A first call, free. You tell me where you stand, I tell you if I can help."],["5 × 30 minutes","Five short sessions, at your pace. I prepare beforehand, you decide during."],[Y("A result you can count","À choisir ensemble"),"Time saved, money earned or saved, decisions made. And tools you keep."]]},
+ ru:{h:"Как это работает",items:[["30 минут","Первый звонок — бесплатно. Вы рассказываете, где вы сейчас, я говорю, могу ли помочь."],["5 × 30 минут","Пять коротких встреч в вашем ритме. Я готовлюсь заранее, вы решаете на встрече."],[Y("Результат, который можно посчитать","À choisir ensemble"),"Сэкономленное время, заработанные или сэкономленные деньги, принятые решения. И инструменты, которые остаются у вас."]]}};
+const TQ={fr:["Le temps, c'est de l'argent.","Le temps, c'est de l'amour.","Je vous en fais gagner pour les deux : pour vos affaires, et pour les vôtres."],
+ en:["Time is money.","Time is love.","I help you gain it for both: for your business, and for your people."],
+ ru:["Время — деньги.","Время — это любовь.","Я помогаю выиграть его для обоих: для вашего дела и для ваших близких."]};
+for(const L of ["fr","en","ru"]){for(const k in CTA[L])T[L].scen[k].cta=CTA[L][k];T[L].bio=BIO[L];T[L].steps=STEPS[L];T[L].tq=TQ[L];}
+
+/* ===== V7 : thèmes, gains, présentation en deux temps, pied de page ===== */
+const TH=[
+ {n:1,name:"Croquis vert",note:"Mon choix : le blanc du papier, un vert sapin pour agir, l'encre bleue manuscrite de la Life Map.",red:"#2e7d5b",soft:"#e6f2ea",b:["#eef6f0","#edf2f8","#f6f4ea","#f3eff7"],tf:"Montserrat",tw:800,hf:"Kalam",ink2:"#2f4f86"},
+ {n:2,name:"Sapin et crayon",note:"Plus sobre : titres fins, écriture au crayon.",red:"#1f5f46",soft:"#e3eee8",b:["#f2f5f3","#f2f5f3","#f2f5f3","#f2f5f3"],tf:"Geist",tw:600,hf:"Caveat",ink2:"#4a4d55"},
+ {n:3,name:"Sauge douce",note:"Le plus doux : vert sauge, rondeurs.",red:"#4f7f64",soft:"#e9f1ec",b:["#f0f5f1","#eef3f6","#f5f3ec","#f2eff5"],tf:"Nunito",tw:800,hf:"Kalam",ink2:"#3d6a8a"},
+ {n:4,name:"Bleu de Prusse",note:"L'encre de la Life Map comme couleur principale.",red:"#2f4f86",soft:"#e8edf6",b:["#eef2f9","#f1f4f8","#f4f2ec","#f1eef6"],tf:"Montserrat",tw:800,hf:"Kalam",ink2:"#2f4f86"},
+ {n:5,name:"Vert et corail",note:"Vert pour la structure, un corail doux seulement sur les boutons.",red:"#e07a5f",soft:"#e6f2ea",b:["#eaf4ee","#eaf4ee","#eaf4ee","#eaf4ee"],tf:"Montserrat",tw:800,hf:"Kalam",ink2:"#2e7d5b"},
+ {n:6,name:"Olive et papier",note:"Un vert olive sur papier crème, plus artisanal.",red:"#5f7232",soft:"#eef1e2",b:["#f4f5ea","#f0f2ea","#f7f2e6","#f1efe8"],tf:"Fraunces",tw:700,hf:"Caveat",ink2:"#5f4b32"},
+ {n:7,name:"Menthe et nuit",note:"Plus moderne : vert menthe vif, titres serrés.",red:"#0f9d76",soft:"#e2f6ef",b:["#e9f8f2","#eaf3fb","#f3f7ea","#f2eefa"],tf:"Geist",tw:700,hf:"Kalam",ink2:"#1d4ed8"},
+ {n:8,name:"Rouge actuel",note:"La version d'aujourd'hui, pour comparer.",red:"#d23a22",soft:"#fdece8",b:["#fff1ea","#eef3f9","#f2f6ef","#f6f0fb"],tf:"Montserrat",tw:800,hf:"Montserrat",ink2:"#4b5a68"}];
+const thCSS=TH.map(t=>`.th${t.n}{--red:light-dark(${t.red},color-mix(in srgb,${t.red} 65%,white));--redsoft:light-dark(${t.soft},color-mix(in srgb,${t.red} 22%,#0f1620));--b1:light-dark(${t.b[0]},#17212c);--b2:light-dark(${t.b[1]},#18232f);--b3:light-dark(${t.b[2]},#1a241c);--b4:light-dark(${t.b[3]},#221b2b);--tf:"${t.tf}";--tw:${t.tw};--hf:"${t.hf}";--ink2:light-dark(${t.ink2},#9fb7cf)}`).join("\n");
+document.head.insertAdjacentHTML("beforeend",`<style>${thCSS}</style>`);
+const curTh=()=>{try{const v=+localStorage.getItem("vpv-th");return TH.some(t=>t.n===v)?v:1}catch(e){return 1}};
+document.documentElement.classList.add("th"+curTh());
+
+const BIO2={fr:[["Aujourd'hui","Entrepreneur · 5 langues · Père de 3 enfants"],["Avant","DSI, puis directeur marketing, offre et digital du groupe SAMSE · COMEX et CODIR SAMSE · CODIR Ascendeo · Filiale en Chine cofondée · Major de promo"]],
+ en:[["Today","Entrepreneur · 5 languages · Father of 3"],["Before","CIO, then marketing, offer and digital director at Groupe SAMSE · SAMSE executive and management committees · Ascendeo management committee · Co-founded a subsidiary in China · Top of class"]],
+ ru:[["Сегодня","Предприниматель · 5 языков · Отец троих детей"],["Раньше","ИТ-директор, затем директор по маркетингу, ассортименту и цифровым технологиям группы SAMSE · Исполнительный комитет и правление SAMSE · Правление Ascendeo · Соучредитель филиала в Китае · Лучший выпускник курса"]]};
+const BIOP={fr:"Mon parcours en bref",en:"My background in brief",ru:"Мой путь вкратце"};
+const WHY={fr:["On a tous une bonne raison de gagner du temps.","Laquelle est la vôtre ?",["Ma famille","Mon entreprise","Mes projets","Ma santé","Ma tranquillité"]],
+ en:["We all have a good reason to save time.","What's yours?",["My family","My business","My projects","My health","My peace of mind"]],
+ ru:["У каждого есть веская причина экономить время.","Какая у вас?",["Семья","Мой бизнес","Мои проекты","Здоровье","Спокойствие"]]};
+const STEP2={fr:"Cinq rendez-vous courts, à votre rythme. Ils peuvent aussi se grouper : deux heures d'un bloc, puis trente minutes pour faire le point. Je prépare avant, vous décidez pendant.",
+ en:"Five short sessions, at your pace. They can also be grouped: two hours in one block, then thirty minutes to review. I prepare beforehand, you decide during.",
+ ru:"Пять коротких встреч в вашем ритме. Их можно объединить: два часа подряд, затем тридцать минут, чтобы подвести итог. Я готовлюсь заранее, вы решаете на встрече."};
+const GAIN={fr:{h:"Ce que vous y gagnez",lead:"Chaque mission se termine par un résultat que vous pouvez compter.",items:[
+  ["clock","Du temps","Une décision préparée en 30 minutes au lieu d'une semaine. 10 candidatures ciblées en une heure."],
+  ["euro","De l'argent","La marge à gagner, chiffrée gamme par gamme et agence par agence. Un prix d'achat renégocié, l'économie chiffrée."],
+  ["check","Des décisions","Trois décisions chiffrées en cinq rendez-vous. Un plan d'action signé par l'équipe en trois jours."],
+  ["tool","Des outils","Une IA réglée sur vos données, que vous utilisez seul dès la première semaine."],
+  ["heart","Du temps rendu","Une soirée par semaine rendue à ceux qui comptent pour vous."]],note:"Promesses proposées : à valider une par une"},
+ en:{h:"What you gain",lead:"Every engagement ends with a result you can count.",items:[
+  ["clock","Time","A decision prepared in 30 minutes instead of a week. 10 targeted applications in an hour."],
+  ["euro","Money","The margin to gain, costed by product range and by branch. A purchase price renegotiated, savings costed."],
+  ["check","Decisions","Three costed decisions in five sessions. An action plan signed by the team in three days."],
+  ["tool","Tools","An AI set up on your data, which you use on your own from the first week."],
+  ["heart","Time given back","One evening a week given back to the people who matter to you."]],note:"À valider"},
+ ru:{h:"Что вы получаете",lead:"Каждая работа заканчивается результатом, который можно посчитать.",items:[
+  ["clock","Время","Решение подготовлено за 30 минут, а не за неделю. 10 целевых откликов за час."],
+  ["euro","Деньги","Потенциал маржи по каждой группе товаров и каждому филиалу. Пересмотренная закупочная цена и посчитанная экономия."],
+  ["check","Решения","Три решения с расчётом эффекта за пять встреч. План действий, подписанный командой, за три дня."],
+  ["tool","Инструменты","ИИ, настроенный на ваших данных, которым вы пользуетесь сами с первой недели."],
+  ["heart","Возвращённое время","Один вечер в неделю, возвращённый близким."]],note:"À valider"}};
+const ICON={clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',euro:'<path d="M17 6.5A7 7 0 1 0 17 17.5M4 10h9M4 14h9"/>',check:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.5 12.5l3 3 6-7"/>',tool:'<path d="M14.5 6.5a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.5 2.5l5.6-5.6a4 4 0 0 0 5.1-5.4l-2.4 2.4-2.2-.6-.6-2.2z"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'};
+const ico=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+const PL={fr:{nav:"Planches",h:"Planches de style",lead:"Huit directions, numérotées. Touchez « Essayer sur tout le site » pour voir une planche partout, puis revenez ici. Vos collègues peuvent faire de même.",try:"Essayer sur tout le site",on:"Appliquée au site",sample:["Je pilote seul.","J'ai une entreprise et je me sens seul pour la piloter.","Je gagne un soutien"]},
+ en:{nav:"Style boards",h:"Style boards",lead:"Eight numbered directions. Tap “Try on the whole site” to see one everywhere, then come back.",try:"Try on the whole site",on:"Applied to the site",sample:["I'm running it alone.","I run a company and feel alone at the helm.","I get support"]},
+ ru:{nav:"Стили",h:"Варианты стиля",lead:"Восемь пронумерованных вариантов. Нажмите «Применить ко всему сайту», чтобы увидеть его везде.",try:"Применить ко всему сайту",on:"Применён",sample:["Я управляю один.","У меня есть компания, и я чувствую себя одиноко у руля.","Я получаю поддержку"]}};
+for(const L of ["fr","en","ru"]){Object.assign(T[L],{bio2:BIO2[L],biop:BIOP[L],why:WHY[L],gain:GAIN[L],pl:PL[L]});T[L].steps.items[1][1]=STEP2[L];T[L].steps.items[2][0]=T[L].gain.h;}
+
+{
+const LANGS=["fr","en","ru"];
+const SCEN=["seul","aligner","emploi","fonce","createur"];
+const PAGES=["","offres","temoignages","carnet","parcours","contact","mentions","planches",...SCEN];
+const $=id=>document.getElementById(id);
+const PERSON=`<svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><circle cx="24" cy="18" r="8" fill="var(--mute)"/><path d="M8 42c2-9 9-14 16-14s14 5 16 14" fill="var(--mute)"/></svg>`;
+const SPEED=`<svg class="speed" viewBox="0 0 340 14" aria-hidden="true"><path d="M0 7h120" stroke="var(--red)" stroke-width="6" stroke-linecap="round"/><path d="M140 7h80" stroke="var(--red)" stroke-width="6" stroke-linecap="round" opacity=".6"/><path d="M240 7h46" stroke="var(--red)" stroke-width="6" stroke-linecap="round" opacity=".35"/><path d="M304 7h20" stroke="var(--red)" stroke-width="6" stroke-linecap="round" opacity=".18"/></svg>`;
+const arr=`<span class="arr" aria-hidden="true">→</span>`;
+let lang="fr";
+const parse=()=>{const m=location.hash.match(/^#\/(fr|en|ru)\/?([a-z]*)(?:\/([a-z]+))?/);if(!m)return null;const p=PAGES.includes(m[2])?m[2]:"";return {l:m[1],p,s:p==="carnet"&&m[3]&&T[m[1]].blog.posts.some(x=>x.slug===m[3])?m[3]:""}};
+const guess=()=>{try{const s=localStorage.getItem("vpv-lang");if(LANGS.includes(s))return s}catch(e){}const n=(navigator.language||"fr").slice(0,2);return LANGS.includes(n)?n:"fr"};
+const link=p=>`#/${lang}/${p}`;
+const book=t=>BOOKING_URL?`<a class="btn" href="${BOOKING_URL}" target="_blank" rel="noopener">${t.book} ${arr}</a>`:`<a class="btn" href="${link("contact")}">${t.book} ${arr}</a>`;
+const quote=(i,t)=>`<figure class="q"><div class="avatar">${PERSON}</div><div><blockquote>${Q[i][lang]}</blockquote><figcaption>${Q[i].who[lang]}${lang==="fr"?"":""}</figcaption></div></figure>`;
+const views={
+"":t=>`<section class="hero"><div class="wrap">
+ <p class="kicker">${t.hero.kicker}</p><h1>${t.hero.h1}</h1>${SPEED}<p class="lead">${t.hero.lead}</p>
+ <div class="me"><img src="${PHOTO}" alt="${t.photoAlt}" width="84" height="84"><div><b>${t.me}</b><div class="bio2">${t.bio2.map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join("")}</div></div></div>
+ <div class="bubbles">${SCEN.map(k=>{const s=t.scen[k];return `<a class="bubble" href="${link(k)}"><span class="big">${s.big}</span><span class="sm">${s.small}</span><span class="btn two"><b>${s.cta}</b><small>${t.quick} ${arr}</small></span></a>`}).join("")}</div>
+ </div></section>
+ <section class="why"><div class="wrap"><p class="w1">${t.why[0]}</p><p class="w2">${t.why[1]}</p><div class="chips">${t.why[2].map(x=>`<a href="${link("contact")}">${x}</a>`).join("")}</div></div></section>
+ <section class="tint"><div class="wrap"><h2>${t.steps.h}</h2><div class="grid g3">${t.steps.items.map(([a,b])=>`<div class="card"><span class="num">${a}</span>${b}</div>`).join("")}</div></div></section>
+ <section class="propsec"><div class="wrap"><span class="ptag y">${t.gain.note}</span><h2>${t.gain.h}</h2><p class="lead">${t.gain.lead}</p><div class="gains">${t.gain.items.map(([k,h,p])=>`<div class="card gain">${ico(k)}<h3>${h}</h3><p>${p}</p></div>`).join("")}</div></div></section>
+ <section class="teaser"><div class="wrap"><h2>${t.teaser.h}</h2><div class="qlist">${quote(1,t)}${quote(8,t)}</div><div class="ctas"><a class="btn alt" href="${link("temoignages")}">${t.teaser.more} ${arr}</a></div></div></section>
+ <section class="tint"><div class="wrap"><h2>${t.creds.h}</h2><div class="grid g3">${t.creds.items.map(([a,b])=>`<div class="card"><span class="num">${a}</span>${b}</div>`).join("")}</div><div class="ctas">${book(t)}<a class="btn alt" href="${link("offres")}">${t.others}</a></div></div></section>
+ <section class="propsec"><div class="wrap"><span class="ptag">Proposition</span><h2>${t.dd.h}</h2><div class="grid g2 dd"><div class="card do"><ul>${t.dd.do.map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="card dont"><ul>${t.dd.dont.map(x=>`<li>${x}</li>`).join("")}</ul></div></div></div></section>
+ <section class="propsec"><div class="wrap solo"><span class="ptag">Proposition</span><h2>${t.faq.h}</h2><div style="margin-top:18px">${t.faq.items.map(([q,a])=>`<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("")}</div><div class="ctas">${book(t)}</div></div></section>`,
+scen:(t,k)=>{const s=t.scen[k];return `<section class="hero"><div class="wrap solo">
+ <div class="recog"><p class="kicker">${t.recog}</p><span class="big">${s.big}</span><p>${s.small}</p></div>
+ <h1>${s.title}</h1>${SPEED}<p class="lead">${s.lead}</p><span class="delay">${Y("⚡ "+t.delay,"Promesse proposée : à confirmer pour chaque formule")}</span><div class="ctas">${book(t)}</div></div></section>
+ <section class="tint"><div class="wrap solo"><h2>${t.get}</h2><ul class="ticks">${s.gets.map(g=>`<li>${g}</li>`).join("")}</ul></div></section>
+ <section class="propsec"><div class="wrap"><span class="ptag">Proposition</span><h2>${t.caseh[0]}</h2><div class="case">${s.case.map((x,i)=>`<div class="card"><h3>${t.caseh[i+1]}</h3><p>${x}</p></div>`).join("")}</div></div></section>
+ <section><div class="wrap"><h2>${t.prices}</h2><div class="grid pgrid">${s.prices.map(([n,p,d])=>`<div class="card pcard"><h3>${n}</h3><div class="price">${p}</div><p>${d}</p></div>`).join("")}</div><p class="small">${t.ht}</p></div></section>
+ <section class="tint"><div class="wrap"><div class="qlist">${quote(s.quote,t)}</div><div class="ctas">${book(t)}<a class="btn alt" href="${link("offres")}">${t.others}</a><a class="btn alt" href="${link("")}">${t.back}</a></div></div></section>`},
+offres:t=>`<section><div class="wrap"><h1>${t.offersPage.h}</h1>${SPEED}<p class="lead">${t.offersPage.lead}</p>
+ <div class="og">${t.offersPage.groups.map(([g,items])=>`<div class="card"><h3>${g}</h3><ul>${items.map(([n,p])=>`<li><span>${n}</span><b>${p}</b></li>`).join("")}</ul></div>`).join("")}</div><p class="small">${t.ht}</p><div class="ctas">${book(t)}</div></div></section>`,
+temoignages:t=>`<section><div class="wrap"><h1>${t.proof.h}</h1>${SPEED}<p class="lead">${t.proof.lead}</p><p class="small">${t.consent}</p>
+ ${t.proof.cats.map(([h,ids])=>`<div class="qcat"><h2>${h}</h2><div class="qlist">${ids.map(i=>quote(i,t)).join("")}</div></div>`).join("")}
+ <div class="ctas" style="margin-top:56px">${book(t)}</div></div></section>`,
+carnet:(t,slug)=>{const b=t.blog;if(slug){const a=b.posts.find(x=>x.slug===slug);return `<article><section class="hero"><div class="wrap solo"><p class="kicker"><a href="${link("carnet")}">${b.h}</a></p><h1>${a.title}</h1>${SPEED}<p class="lead">${a.dek}</p></div></section><section><div class="wrap solo prose">${a.body.map(([k,x])=>k==="h"?`<h2>${x}</h2>`:`<p>${x}</p>`).join("")}<div class="endnote"><p>${a.cta}</p><div class="ctas"><a class="btn" href="${link(a.ctaLink)}">${b.talk} ${arr}</a><a class="btn alt" href="${link("carnet")}">${b.back}</a></div></div></div></section></article>`}
+ return `<section><div class="wrap"><h1>${b.h}</h1>${SPEED}<p class="lead">${b.lead}</p><div class="posts">${b.posts.map(a=>`<a class="card post" href="${link("carnet/"+a.slug)}"><h2>${a.title}</h2><p>${a.dek}</p><span class="go">${b.read} ${arr}</span></a>`).join("")}</div></div></section>`},
+parcours:t=>`<section><div class="wrap split"><div><img class="portrait" src="${PHOTO}" alt="${t.photoAlt}" width="260" height="260"><h1>${t.cv.h}</h1>${SPEED}<p class="lead">${t.cv.lead}</p><p class="small" style="margin-top:14px"><b class="hand" style="font-size:17px;color:var(--ink2)">${t.biop} :</b> ${t.bio.join(" · ")}</p>
+ <div class="facts">${t.cv.facts.map(([a,b])=>`<div class="fact"><b>${a}</b>${b}</div>`).join("")}</div>
+ <p style="margin-top:24px">${t.cv.edu}</p><div class="cvdl"><a class="btn" href="${CV[lang]}" target="_blank" rel="noopener">${t.cvdl} ${arr}</a><span class="small">${t.cvother} ${LANGS.filter(l=>l!==lang).map(l=>`<a class="l" href="${CV[l]}" target="_blank" rel="noopener">${T[l].short}</a>`).join(" · ")}</span></div></div>
+ <div class="tl">${t.cv.tl.map(([y,r])=>`<div><span class="yr">${y}</span><br><b>${r}</b></div>`).join("")}</div></div></section>`,
+contact:t=>`<section class="hero"><div class="wrap solo"><img class="portrait" style="width:150px" src="${PHOTO}" alt="${t.photoAlt}" width="150" height="150"><h1>${t.contact.h}</h1>${SPEED}<p class="lead">${t.contact.lead}</p>
+ <div class="ctas">${BOOKING_URL?book(t):""}<a class="btn ${BOOKING_URL?"alt":""}" href="mailto:${EMAIL}">${t.contact.mail} ${arr}</a></div>
+ ${BOOKING_URL?"":`<p class="small">${t.book2}</p>`}
+ <p class="contactline"><b>${EMAIL}</b>${t.mailnote} · <span style="white-space:nowrap">${PHONE}</span><br><span class="small">${t.contact.where}</span></p></div></section>`,
+planches:t=>`<section><div class="wrap"><h1>${t.pl.h}</h1>${SPEED}<p class="lead">${t.pl.lead}</p><div class="boards">${TH.map(th=>`<div class="board th${th.n}${curTh()===th.n?" cur":""}"><span class="no">N° ${th.n}</span><h3>${th.name}</h3><p class="small">${th.note}</p><div class="mini"><div class="bub"><span class="big">${t.pl.sample[0]}</span><p>${t.pl.sample[1]}</p><span class="btn two"><b>${t.pl.sample[2]}</b><small>${t.quick}</small></span></div><div><div class="sw"><i style="background:${th.red}"></i><i style="background:${th.soft}"></i><i style="background:${th.b[1]}"></i><i style="background:${th.ink2}"></i></div><p class="hd">${t.tq[1]}</p></div></div><button type="button" class="btn ${curTh()===th.n?"alt":""}" data-th="${th.n}">${curTh()===th.n?t.pl.on:t.pl.try}</button></div>`).join("")}</div></div></section>`,
+mentions:t=>`<section class="legal"><div class="wrap solo"><h1>${t.legal.h}</h1>${SPEED}<dl>${t.legal.rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl></div></section>`
+};
+const render=()=>{
+ const r=parse();if(!r){location.replace(`#/${guess()}/`);return}
+ lang=r.l;try{localStorage.setItem("vpv-lang",lang)}catch(e){}
+ const t=T[lang];document.documentElement.lang=lang;
+ const name=r.s?t.blog.posts.find(x=>x.slug===r.s).title:r.p?(SCEN.includes(r.p)?t.scen[r.p].big:t.nav[{offres:"offers",temoignages:"proof",carnet:"blog",parcours:"cv",contact:"contact"}[r.p]]||(r.p==="planches"?t.pl.h:t.legal.h)):"";
+ document.title=(name?name+" · ":"")+t.htmlTitle;
+ $("logo").href=link("");
+ const navs=[["","home"],["offres","offers"],["temoignages","proof"],["carnet","blog"],["parcours","cv"],["contact","contact"]];
+ $("menu").innerHTML=navs.map(([p,k])=>`<a href="${link(p)}"${r.p===p?' aria-current="page"':""}>${t.nav[k]}</a>`).join("");
+ $("langs").innerHTML=LANGS.map(l=>`<button type="button" data-l="${l}" lang="${l}" aria-pressed="${l===lang}" title="${T[l].lang}">${T[l].short}</button>`).join("");
+ $("hbook").textContent=t.book;$("hbook").href=BOOKING_URL||link("contact");
+ if(BOOKING_URL){$("hbook").target="_blank";$("hbook").rel="noopener"}
+ $("main").innerHTML=SCEN.includes(r.p)?views.scen(t,r.p):r.p==="carnet"?views.carnet(t,r.s):views[r.p](t);
+ $("foot").innerHTML=`<p class="fq">${t.tq[0]} <em>${t.tq[1]}</em></p>`+t.foot+` · <a href="${link("mentions")}">${t.legal.nav}</a> · <a href="${link("planches")}">${t.pl.nav}</a>`;
+ const ann=(()=>{try{return localStorage.getItem("vpv-ann")!=="0"}catch(e){return true}})();
+ document.body.classList.toggle("noann",!ann);
+ $("legend").innerHTML=`<span class="txt">${t.legend.replace(/(jaune|Yellow|Жёлтым)/,'<i style="background:#fff200"></i>$1').replace(/(bleu|Blue|Синим)/,'<i style="background:#cfe8ff"></i>$1')}</span><button type="button" id="anntog">${ann?t.hide:t.show}</button>`;
+ $("menu").classList.remove("open");$("burger").setAttribute("aria-expanded","false");
+ window.scrollTo(0,0);$("main").focus({preventScroll:true});
+};
+$("langs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=parse()||{p:""};location.hash=`#/${b.dataset.l}/${r.p}${r.s?"/"+r.s:""}`});
+$("burger").addEventListener("click",()=>{const o=$("menu").classList.toggle("open");$("burger").setAttribute("aria-expanded",o)});
+$("legend").addEventListener("click",e=>{if(!e.target.closest("#anntog"))return;const on=document.body.classList.contains("noann");try{localStorage.setItem("vpv-ann",on?"1":"0")}catch(x){}render()});
+$("main").addEventListener("click",e=>{const b=e.target.closest("[data-th]");if(!b)return;const n=+b.dataset.th;try{localStorage.setItem("vpv-th",n)}catch(x){}document.documentElement.className=document.documentElement.className.replace(/\bth\d+\b/g,"").trim()+" th"+n;render()});
+window.addEventListener("hashchange",render);render();
+}
+</script>
+</body>
+</html>
